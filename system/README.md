@@ -41,7 +41,8 @@ screenshots.
 
 Native, TV, and on-video player cards are fixed-mode product mockups and set
 `<html data-theme-lock="dark">`, which ignores the toggle and the query. Every
-other card stays unlocked, and the e2e suite checks it in both modes.
+other card stays unlocked; the e2e suite checks `/design-system.html` and one
+representative per unlocked preview family in both modes.
 
 ## shadcn / Base UI interop
 

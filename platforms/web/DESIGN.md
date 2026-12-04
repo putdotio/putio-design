@@ -4,10 +4,10 @@ name: "put.io on web"
 description: "Binding contract for www.put.io, app.put.io and auth.put.io. Tier 1: the full design system."
 tier: 1
 platforms: ["www.put.io", "app.put.io", "auth.put.io"]
-source: "putio-web apps/app + apps/auth + system/components.css"
+source: "app.put.io + auth.put.io + system/components.css"
 reviewed:
   date: "2026-10-21"
-  against: "putdotio/putio-web@1e23ebdb7 (apps/app, apps/auth)"
+  against: "shipped app.put.io and auth.put.io"
   cards:
     [
       "web-c00-buttons",
@@ -92,7 +92,7 @@ shipped card.
 | Surface | Rules                                                                                     |
 | ------- | ----------------------------------------------------------------------------------------- |
 | App     | keeps its own root, 14px and 15px from 1280; header 60px; sidebar 240px or 180px          |
-| Landing | either mode, 16px body, more air; not reviewed against `apps/www`                         |
+| Landing | either mode, 16px body, more air; not reviewed against www.put.io                         |
 | Auth    | follows the system; card-less 340px column on the page background, standard 36px controls |
 
 ## Values

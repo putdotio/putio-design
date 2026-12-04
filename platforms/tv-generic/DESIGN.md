@@ -4,10 +4,10 @@ name: "put.io on web TV"
 description: "Binding contract for tv.put.io, Samsung Tizen and LG webOS. Tier 4: the design system as on web, restrained to a 10-foot interface."
 tier: 4
 platforms: ["tv.put.io", "Tizen", "webOS"]
-source: "putio-web apps/tv + system/tv.css"
+source: "tv.put.io + system/tv.css"
 reviewed:
   date: "2026-10-21"
-  against: "putdotio/putio-web apps/tv @ 1e23ebdb7"
+  against: "shipped tv.put.io"
   cards:
     [
       "tv-f00-foundations",
@@ -40,7 +40,7 @@ Tier 4: the put.io design system as on web, restrained to a generic, calm,
 list-first 10-foot interface. Tier definitions live in
 [Binding Tiers](../../DESIGN.md#binding-tiers).
 
-The shipped app is `apps/tv` in putio-web; the `tv-*` cards draw it. Its look
+The shipped web TV surface is tv.put.io; the `tv-*` cards draw it. Its look
 is the reference for every TV surface. Web TV and Roku match it directly.
 tvOS and Android TV share its family look and keep their platform's focus
 behaviour.
@@ -85,13 +85,13 @@ transparent to `--component-bg-active`, and buttons step both fill and border.
 | Control edge width | `--border-width` (1px)        | same                                 |
 
 Rows carry no border. The edge width stays fixed through focus, so focus never
-shifts layout. Label and icon keep their colours. `apps/tv` does not use
+shifts layout. Label and icon keep their colours. tv.put.io does not use
 `tv.focus.borderWidth` (3px).
 
 The fill is the whole treatment: no white-invert pill, no scale, no yellow
 halo, no transition. Only the player chrome fades, over `--dur-fast`.
 
-tvOS and Android TV ship one React Native app (`putio-tv-native-legacy`) that
+tvOS and Android TV ship one React Native app that
 draws the same fill with the system lift off.
 
 ## Materials
@@ -112,9 +112,9 @@ your trash, Device info and Playback test.
 ## Type
 
 No mono in TV product UI; the player's Stats overlay may use the platform's
-system monospace. `apps/tv` also sets Device info values and the playback
+system monospace. tv.put.io also sets Device info values and the playback
 failure report in system monospace: drift from this rule, not an exception.
-`apps/tv` sets no tabular figures; times and sizes use GT America's default
+tv.put.io sets no tabular figures; times and sizes use GT America's default
 figures: drift from the root `tnum` rule.
 
 ## Content

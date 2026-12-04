@@ -23,6 +23,7 @@ export default Alchemy.Stack(
 
     const hostedZoneId = yield* Config.NonEmptyString("AWS_ROUTE53_ZONE_ID");
     const cert = yield* Config.NonEmptyString("AWS_WILDCARD_CERT_ARN");
+    const bucketName = yield* Config.NonEmptyString("AWS_DESIGN_BUCKET_NAME");
     const sourceSha = yield* Config.String("GITHUB_SHA").pipe(Config.withDefault("local"));
 
     const site = yield* AWS.Website.StaticSite("Site", {
@@ -32,7 +33,7 @@ export default Alchemy.Stack(
         output: ".site",
         env: { DESIGN_SOURCE_SHA: sourceSha },
       },
-      bucketName: "putio-design-production-068203738331",
+      bucketName,
       spa: true,
       assets: {
         fileOptions: [

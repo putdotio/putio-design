@@ -14,34 +14,18 @@ here ships publicly.
 - `tokens/**/*.tokens.json` is the source of truth; `dist/` and
   `system/tokens.css` are generated.
 - A deprecated token stays published until the next major release removes it.
-  Its source sets `$extensions.putio.deprecated: true`, aliases the
-  replacement, and names it in `$description`.
 - Publish generic token artifacts, brand assets, and the design contract only.
   The Tailwind theme is the one generated adapter; platform repos own theirs.
   Add another only when a consuming platform repo asks for it.
-- `system/assets/app-icon-beta.png` stays published as a deprecated
-  compatibility asset.
 - Tokens name GT America and Berkeley Mono only. Never publish proprietary
   font files unless their licensing is cleared.
-- Platform design canvases live in their app repositories, not here.
+- Platform design canvases live outside this repo; per-platform contracts move
+  to their app repositories.
+- Content and icons: follow [DESIGN.md](DESIGN.md#content-and-icons) (raw
+  filenames, no invented metadata).
 - Public safety: no private research, local paths, auth-gated or workspace
   URLs, internal project links, private-workspace screenshots, team photos,
   account data, discount strategy, tracker notes, or claude.ai artifact URLs.
-
-## Content
-
-put.io is content-agnostic. Use raw filenames exactly as they appear:
-
-- `The.Wire.S03E04.Back.Burners.1080p.BluRay.x264-DEMAND.mkv`
-- `Seinfeld.S09E23.The.Finale.Part.2.720p.HDTV.x264-FLEET.mkv`
-- `ubuntu-24.04.1-desktop-amd64.iso`
-- `podcast_ep127_final_mixdown_v2.mp3`
-- `IMG_4392.HEIC`
-- `homework_answers_DONT_DELETE`
-- `document-scan-march-2026.pdf`
-
-Show only metadata the product has: no invented titles, posters, thumbnails,
-descriptions, or codecs.
 
 ## Proof
 
@@ -60,16 +44,16 @@ descriptions, or codecs.
 
 ## Delivery
 
-Pull requests squash-merge into `main`. A merge can publish `@putdotio/design`
-to npm ([CI](.github/workflows/ci.yml)) and redeploy `design.put.io`
-([Deploy](.github/workflows/deploy.yml)). Only the `production` Alchemy stage
-exists; create no other stage.
+Merges to `main` drive npm publishing ([CI](.github/workflows/ci.yml)) and
+`design.put.io` deploys ([Deploy](.github/workflows/deploy.yml), `production`
+stage only in [alchemy.run.ts](alchemy.run.ts)).
 
 ### claude.ai design system
 
 - Nothing republishes the `put.io design` artifact automatically. After a
-  merge that changes tokens, `system/**`, `artifact/**`, or the artifact
-  scripts, run the
+  merge that changes `tokens/`, `system/{components,tv}.css`,
+  `system/assets/**`, `system/preview/{0,1}*.html`, `system/preview/_*`,
+  `artifact/**`, or `scripts/build-artifact.ts`, run the
   [republish-design-artifact](.claude/skills/republish-design-artifact/SKILL.md)
   skill.
 - Never edit the artifact on its page; the next publish overwrites the edit.
