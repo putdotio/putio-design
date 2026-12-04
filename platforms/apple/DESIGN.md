@@ -7,7 +7,7 @@ platforms: ["iOS 26", "iPadOS 26", "tvOS", "watchOS (proposed)"]
 source: "UIKit + @putdotio/design token graph"
 reviewed:
   date: "2026-10-21"
-  against: "putio-ios main@db149b5e (iOS, iPadOS) + putio-tv-native-legacy@b1fb14a (tvOS); watchOS: no app"
+  against: "putio-ios main@db149b5e (iOS, iPadOS) + shipped tvOS app; watchOS: no app"
   cards:
     [
       "ios-e00-list-row",

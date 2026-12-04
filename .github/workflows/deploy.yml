@@ -8,7 +8,6 @@ on:
       - ".github/workflows/deploy.yml"
       - ".node-version"
       - "package.json"
-      - "patches/**"
       - "pnpm-lock.yaml"
       - "pnpm-workspace.yaml"
       - "DESIGN.md"
@@ -37,6 +36,7 @@ jobs:
       contents: read
       id-token: write
     env:
+      AWS_DESIGN_BUCKET_NAME: ${{ vars.AWS_DESIGN_BUCKET_NAME }}
       AWS_REGION: ${{ vars.AWS_REGION }}
       AWS_ROUTE53_ZONE_ID: ${{ vars.AWS_ROUTE53_ZONE_ID }}
       AWS_WILDCARD_CERT_ARN: ${{ vars.AWS_WILDCARD_CERT_ARN }}
@@ -55,7 +55,6 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .node-version
-          cache: pnpm
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -68,3 +67,19 @@ jobs:
 
       - name: Deploy design site
         run: pnpm deploy:production
+
+      - name: Smoke check design site
+        env:
+          AWS_ACCESS_KEY_ID: ""
+          AWS_SECRET_ACCESS_KEY: ""
+          AWS_SESSION_TOKEN: ""
+          AWS_SECURITY_TOKEN: ""
+          AWS_WEB_IDENTITY_TOKEN_FILE: ""
+          AWS_ROLE_ARN: ""
+          DESIGN_URL: https://${{ vars.DESIGN_DOMAIN }}
+        run: |
+          set -euo pipefail
+          unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN AWS_SECURITY_TOKEN AWS_WEB_IDENTITY_TOKEN_FILE AWS_ROLE_ARN
+          curl --fail --silent --show-error --head --max-time 15 --retry 3 --retry-delay 5 "${DESIGN_URL}/" >/dev/null
+          body="$(curl --fail --silent --show-error --location --max-time 15 --retry 3 --retry-delay 5 "${DESIGN_URL}/design-system.html")"
+          grep -q "put.io" <<<"$body"

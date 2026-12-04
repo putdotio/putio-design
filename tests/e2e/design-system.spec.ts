@@ -1134,7 +1134,7 @@ test.describe("design.put.io static guide", () => {
     const restingButtonWidth = await page.locator(".btn:not(.focused)").first().evaluate((element) => getComputedStyle(element).borderTopWidth);
 
     expect(rowStyles).toEqual({ background: active, borderWidth: "0px" });
-    // apps/tv draws the edge at --border-width, identical at rest and in focus.
+    // tv.put.io draws the edge at --border-width, identical at rest and in focus.
     expect(buttonStyles).toEqual({ background: active, border: hoverBorder, borderWidth: "1px" });
     expect(restingButtonWidth).toBe("1px");
   });
