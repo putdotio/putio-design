@@ -83,9 +83,9 @@ Tier 1/3/4 own component recipes (`Components`); Tier 2 uses platform controls (
 
 ## Typography
 
-- **GT America** sets UI/display (medium labels/controls, bold hierarchy, black display). **Latin-only** (523 codepoints, Western/Central European + Turkish; **no dingbats** like `✓` `▶` `★` — use icons). Keep a fallback family wherever filenames render (one-font-per-label platforms must ship a fallback or render `.notdef`).
-- **Berkeley Mono** sets numerics, timestamps, sizes, ETAs, counts, code, logs, IDs, hashes, magnet URIs, and filenames; add `font-variant-numeric: tabular-nums` on numeric columns.
-- **TV:** No mono face in product UI (debug overlays may use system monospace); 10-foot numerics use GT America `tnum`. Platforms without OpenType features (Roku) get proportional figures (`1` = 399/1000 em, `0` = 636) — budget timecodes for reflow.
+- **GT America** sets UI, display, and native filenames (medium labels/controls, bold hierarchy, black display). **Latin-only** (523 codepoints, Western/Central European + Turkish; **no dingbats** like `✓` `▶` `★` — use icons). Keep a fallback family wherever filenames render (one-font-per-label platforms must ship a fallback or render `.notdef`).
+- **Berkeley Mono** sets numerics, timestamps, sizes, ETAs, counts, code, logs, IDs, hashes, magnet URIs, and web filenames; add `font-variant-numeric: tabular-nums` on numeric columns.
+- **TV:** Native TV (Android TV and tvOS) uses Berkeley Mono for sign-in codes, sizes, versions, and numerics. Web TV and Roku use GT America (Web TV uses `tnum` without a mono face; Roku lacks OpenType `tnum` too, getting proportional figures with `1` = 399/1000 em and `0` = 636 — budget timecodes for reflow).
 - Root stays browser default `100%` (16px). Choose semantic text roles from `tokens/` (`--fs-ui` 14px chrome, `--fs-body` 16px body, `--fs-caption` 12px captions, `--fs-field` 16px inputs to prevent iOS Safari focus zoom, `--fs-title` 22px titles, mono `--fs-title` for OTP digits).
 
 ## Layout & Spacing
