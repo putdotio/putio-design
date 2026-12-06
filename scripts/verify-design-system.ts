@@ -420,7 +420,7 @@ async function checkAppleContract() {
     assert(glyphs.length === 1, `${states[index]} must have one glyph`);
     const classes = htmlOpeningClasses(glyphs[0]);
     assert(stateGlyphs[index].every((value) => classes.includes(value)), `${states[index]} must use its contracted glyph`);
-    // main draws its own 2pt ring (DownloadsTableViewCell): a --line track under a --yellow-solid fill.
+    // legacy draws its own 2pt ring (DownloadsTableViewCell): a --line track under a --yellow-solid fill.
     const ring = /<svg\b[\s\S]*?<\/svg>/.exec(fragment)?.[0] ?? "";
     assert(Boolean(ring) === (states[index] === "downloading"), `${states[index]} download ring ownership`);
     if (ring) {
@@ -436,7 +436,7 @@ async function checkAppleContract() {
   assert(htmlAttribute(failedReasonOwners[0], "data-reason-owner") === "row-subtitle", "Failed reason owner must identify the row subtitle");
   assertIncludes(contents.progress, "ios-progress-preview", "ProgressView card");
   assertExcludes(contents.progress, "--component-bg-active", "ProgressView card");
-  // main's only UIProgressView (VideoConversion.storyboard) tracks on --line.
+  // legacy's only UIProgressView (VideoConversion.storyboard) tracks on --line.
   const progressBars = htmlElementsWithClass(contents.progress, "ios-progress-preview");
   assert(progressBars.length > 0, "Progress card must show the conversion bar");
   for (const bar of progressBars) assertIncludes(bar, "background:var(--line)", "Conversion progress track");
@@ -450,7 +450,7 @@ async function checkAppleContract() {
   for (const selector of [".ios-navbar .back", ".ios-navbar .act", ".cuv .cuv-a"]) {
     assertIncludes(cssRule(contents.css, selector), "var(--yellow-solid)", `${selector} tint`);
   }
-  // main tints windows, bars and cells with --yellow-text-secondary (Stylize.swift).
+  // legacy tints windows, bars and cells with --yellow-text-secondary (Stylize.swift).
   assertIncludes(contents.navbar, "--yellow-text-secondary", "Shipped tint");
   assertIncludes(contents.contract, "App-authored text", "App-authored accent exception");
   assertIncludes(contents.contract, "--yellow-text-secondary", "App-authored accent exception");
@@ -536,7 +536,7 @@ async function checkAppleContract() {
   assertIncludes(systemCheckRule, "font-size: 20px", "System-owned selection checkmark");
   assertIncludes(systemCheckRule, "color: var(--yellow-solid)", "System-owned selection checkmark");
   const systemSearchControls = [
-    // main has one UISearchController, on the root Files screen; no Search tab.
+    // legacy has one UISearchController, on the root Files screen; no Search tab.
     ["Search field card", contents.searchfield, "u-search"],
     ["Shell Search field", contents.shell, "u-search"],
     ["Files Search field", contents.fileScreen, "u-search"],
@@ -574,7 +574,7 @@ async function checkAppleContract() {
       (row) => htmlElementsWithClass(row, "ph-folder").length > 0,
     );
     assert(folderRows.length > 0, `${name} must show a folder row`);
-    // main draws a Phosphor caret on folders (FilesTableViewCell), not a system chevron.
+    // legacy draws a Phosphor caret on folders (FilesTableViewCell), not a system chevron.
     for (const [index, row] of folderRows.entries()) {
       assert(htmlElementsWithClass(row, "ph-caret-right").length === 1, `${name} folder row ${index + 1} must have one Phosphor caret`);
       assert(htmlElementsWithClass(row, "system-chevron").length === 0, `${name} folder row ${index + 1} must not draw a system chevron`);
