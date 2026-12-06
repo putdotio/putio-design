@@ -348,7 +348,8 @@ write(
 
 // ---- one project/ per artifact, and its publish list
 
-const assets = readdirSync(path.join(root, "system/assets"));
+const visible = (name: string): boolean => !name.startsWith(".");
+const assets = readdirSync(path.join(root, "system/assets")).filter(visible);
 let total = 0;
 for (const [id, { word, platforms }] of Object.entries(ARTIFACTS)) {
   const dir = path.join(out, id);
@@ -364,7 +365,10 @@ for (const [id, { word, platforms }] of Object.entries(ARTIFACTS)) {
     writeFileSync(file, text);
   };
 
-  cpSync(path.join(root, "artifact/shared"), project, { recursive: true });
+  cpSync(path.join(root, "artifact/shared"), project, {
+    recursive: true,
+    filter: (src) => visible(path.basename(src)),
+  });
   emit("README.md", read(`artifact/${id}/README.md`));
   emit(
     "components/Cover/preview.html",
