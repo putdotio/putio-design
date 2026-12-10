@@ -37,6 +37,9 @@ here ships publicly.
 - Scripts, infra, or package config: `pnpm verify:full`.
 - Artifact inputs (`artifact/**`, `scripts/build-artifact.ts`): `pnpm verify`
   builds it; after publishing, check the changed cards on the artifact page.
+- Paper token payload (`scripts/build-paper-tokens.ts`): `pnpm verify` builds
+  `paper/out/tokens.json`; the private Paper token sync reads it. It keeps no
+  Paper file IDs or workspace links.
 - `DESIGN.md`: `pnpm verify`, which checks its frontmatter against the tokens.
 - Other Markdown: `pnpm markdown:check`.
 - Workflows (`.github/**`): CI lints them only after they reach `main`, not
