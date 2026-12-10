@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { parseColor, planSync, sameValue, type LiveToken, type PaperToken } from "../scripts/paper-tokens.ts";
+import { parseColor, planSync, sameValue, toPaperValue, type LiveToken, type PaperToken } from "../scripts/paper-tokens.ts";
 
 test("colors match across Paper's rewrites and differ when the color changes", () => {
   assert.ok(sameValue("color", "hsla(47, 100%, 65%, 0.35)", "hsl(47 100% 65% / 35%)"));
@@ -51,4 +51,12 @@ test("planSync of a payload against itself is empty", () => {
   const want: PaperToken[] = [{ type: "color", name: "--color-text", value: "hsl(0, 0%, 93.0%)" }];
   const plan = planSync(want, want);
   assert.equal(plan.create.length + plan.update.length + plan.stale.length + plan.retyped.length, 0);
+});
+
+test("rem sizes become px at the 16px root, since Paper's rem is 12px", () => {
+  assert.equal(toPaperValue("fontSize", "0.875rem"), "14px");
+  assert.equal(toPaperValue("fontSize", "6rem"), "96px");
+  assert.equal(toPaperValue("letterSpacing", "-0.02em"), "-0.02em");
+  assert.equal(toPaperValue("radius", "6px"), "6px");
+  assert.equal(toPaperValue("color", "hsl(0, 0%, 8.5%)"), "hsl(0, 0%, 8.5%)");
 });

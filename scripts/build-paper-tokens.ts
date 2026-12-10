@@ -2,7 +2,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import process from "node:process";
 
-import type { PaperToken, PaperType } from "./paper-tokens.ts";
+import { toPaperValue, type PaperToken, type PaperType } from "./paper-tokens.ts";
 
 type FlatToken = {
   cssName: string;
@@ -60,7 +60,7 @@ for (const [, name, source] of theme.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) {
   const base = modes.dark ?? modes.global;
   if (base === undefined) throw new Error(`${cssName} has no dark or global value`);
   cssVars[cssName] = name;
-  tokens.push({ type, name, value: type === "fontFamily" ? firstFamily(base) : base });
+  tokens.push({ type, name, value: type === "fontFamily" ? firstFamily(base) : toPaperValue(type, base) });
   if (type === "color" && modes.light !== undefined) {
     tokens.push({ type, name: name.replace(/^--color-/, "--color-light-"), value: modes.light });
   }

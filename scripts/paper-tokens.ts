@@ -87,3 +87,8 @@ export function planSync(want: readonly PaperToken[], live: readonly LiveToken[]
   for (const token of live) if (MANAGED_NAME.test(token.name) && !wanted.has(token.name)) plan.stale.push(token);
   return plan;
 }
+
+export const ROOT_PX = 16;
+
+export const toPaperValue = (type: PaperType, value: string): string =>
+  type === "color" ? value : value.replace(/(-?\d*\.?\d+)rem\b/g, (_, n: string) => `${Number(n) * ROOT_PX}px`);
