@@ -37,9 +37,9 @@ here ships publicly.
 - Scripts, infra, or package config: `pnpm verify:full`.
 - Artifact inputs (`artifact/**`, `scripts/build-artifact.ts`): `pnpm verify`
   builds it; after publishing, check the changed cards on the artifact page.
-- Paper token payload (`scripts/build-paper-tokens.ts`): `pnpm verify` builds
-  `paper/out/tokens.json`; the private Paper token sync reads it. It keeps no
-  Paper file IDs or workspace links.
+- Paper token payload and sync (`scripts/*paper-tokens.ts`): `pnpm verify`
+  builds `paper/out/tokens.json` and runs the sync's tests. Keep Paper file
+  IDs and workspace links out of the repo.
 - `DESIGN.md`: `pnpm verify`, which checks its frontmatter against the tokens.
 - Other Markdown: `pnpm markdown:check`.
 - Workflows (`.github/**`): CI lints them only after they reach `main`, not
@@ -60,3 +60,12 @@ stage only in [alchemy.run.ts](alchemy.run.ts)).
   [republish-design-artifact](.claude/skills/republish-design-artifact/SKILL.md)
   skill.
 - Never edit the artifact on its page; the next publish overwrites the edit.
+
+### Paper
+
+- After a merge that changes `tokens/`, run `pnpm paper:sync --apply` on a Mac
+  with Paper Desktop open and signed in to the put.io team. It syncs every
+  file in the Paper folder `put.io`; drop `--apply` for a dry run, and pass
+  `--file <name>` to limit it.
+- It never deletes a token a node still uses: it reports it as blocked and
+  exits 1. Remove the uses in Paper, then run it again.
