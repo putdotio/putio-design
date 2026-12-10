@@ -26,8 +26,8 @@ npm install @putdotio/design
 
 ## Use
 
-Import the generated tokens first. Tier-1 web surfaces also import the
-component recipes:
+Import the generated tokens first. Web apps also import the component
+recipes:
 
 ```css
 @import "@putdotio/design/css";
@@ -56,9 +56,18 @@ Every entrypoint is listed under `exports` in [package.json](package.json).
 
 - [Design contract](DESIGN.md)
 - [Design guide](system/README.md)
-- [Contributing](CONTRIBUTING.md)
 - [Security](https://github.com/putdotio/.github/blob/main/SECURITY.md)
 - [Agent guide](AGENTS.md)
+
+## Develop
+
+```bash
+pnpm install
+pnpm dev
+pnpm verify:full
+```
+
+`pnpm dev` serves the guide. Offline, cards render in fallback fonts.
 
 ## License
 

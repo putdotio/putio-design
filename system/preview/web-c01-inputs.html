@@ -1,21 +1,13 @@
 <!DOCTYPE html>
 <html lang="en" class="dark"><head>
 <script>
-  /* Theme bootstrap: runs synchronously before paint.
-     One token-driven design system. .dark on <html> = dark; no class = light.
-     Lock: <html data-theme-lock="dark"> pins the file to one mode (used for
-       fixed-mode product mockups: TV and native surfaces).
-     Standalone: 'putio-ds-theme' from localStorage (shared with the guide).
-     URL ?theme=light|dark wins for screenshots / shared links.
-     Embedded: parent broadcasts theme via postMessage (handled in _resize.js,
-       which also respects the lock). */
   (function () {
     var root = document.documentElement;
     function setDark(b) { root.classList.toggle('dark', !!b); }
     var lock = root.getAttribute('data-theme-lock');
     if (lock === 'dark')  { setDark(true);  return; }
     if (lock === 'light') { setDark(false); return; }
-    var dark = true;                                       // default
+    var dark = true;
     try {
       var saved = localStorage.getItem('putio-ds-theme');
       if (saved === 'light') dark = false;
@@ -33,18 +25,13 @@
 <link rel="stylesheet" href="https://static.put.io/fonts/berkeley-mono/variable/font.css">
 <link rel="stylesheet" href="../tokens.css">
 <link rel="stylesheet" href="../components.css">
-<link rel="stylesheet" href="./_tier.css">
 <script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
 <script src="./_resize.js" defer></script>
-<style>
-  html, body { margin: 0; background: var(--app-bg); color: var(--text); font-family: var(--font-sans); }
-
-  /* Surface follows the global theme: tokens come from ../tokens.css via :root + html.dark. */
+<style>  html, body { margin: 0; background: var(--app-bg); color: var(--text); font-family: var(--font-sans); }
   .surface {
     padding: 28px 32px 36px;
     display: flex; flex-direction: column; gap: 24px;
   }
-
   .surface .head {
     display: flex; align-items: baseline; gap: 16px;
     padding-bottom: 8px; border-bottom: 1px solid var(--line);
@@ -58,16 +45,10 @@
     margin-left: auto; font-size: var(--fs-caption);
     color: var(--text-secondary);
   }
-
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
   .group { display: flex; flex-direction: column; gap: 8px; }
   .group.full { grid-column: 1 / -1; }
-  
   .hint { font-size: var(--fs-caption); color: var(--text-secondary); line-height: 1.5; }
-
-  /* ── Text input (production parity) ─────────────────────────── */
-  /* .field primitive lives in components.css, token-driven
-     (--field-* tokens, filled, a --solid-hover focus border and ring, no yellow glow). */
   .field-wrap { position: relative; }
   .field-wrap > i.lead {
     position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
@@ -82,9 +63,6 @@
     display: flex; align-items: center;
     border: 1px solid var(--line);
   }
-  /* Errors use the recipe: aria-invalid on the field, .form-reveal for the caption. */
-
-  /* ── Textarea ───────────────────────────────────────────────── */
   textarea.field {
     height: auto; padding: 8px 12px;
     min-height: 84px; resize: vertical;
@@ -92,8 +70,6 @@
     line-height: 1.5;
   }
   textarea.field.mono { font-family: var(--font-mono); font-size: var(--fs-field); }
-
-  /* ── Native select / dropdown control ───────────────────────── */
   .select-wrap { position: relative; }
   .select {
     width: 100%; height: 36px;
@@ -111,8 +87,6 @@
     position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
     font-size: 12px; color: var(--text-secondary); pointer-events: none;
   }
-
-  /* ── Dropdown (open state, visual representation) ──────────── */
   .dropdown-shown {
     width: 100%;
     border: 1px solid var(--border-hover); border-radius: var(--radius);
@@ -136,8 +110,6 @@
   .dropdown-shown .opt:hover { background: var(--component-bg-hover); }
   .dropdown-shown .opt.sel { background: var(--component-bg-active); }
   .dropdown-shown .opt i { font-size: 12px; color: var(--text-secondary); }
-
-  /* ── Segmented control ──────────────────────────────────────── */
   .seg {
     display: inline-flex;
     background: var(--line);
@@ -155,8 +127,6 @@
     background: var(--segmented-control-bg-active, var(--bg));
     color: var(--text); font-weight: 500;
   }
-
-  /* ── Radio list ─────────────────────────────────────────────── */
   .radio-list { display: flex; flex-direction: column; gap: 16px; }
   .radio-item {
     display: flex; align-items: flex-start; gap: 16px;
@@ -183,8 +153,6 @@
     display: block; margin-top: 2px;
     font-size: var(--fs-caption); color: var(--text-secondary); font-weight: 400;
   }
-
-  /* ── Checkbox ──────────────────────────────────────────────── */
   .check-list { display: flex; flex-direction: column; gap: 2px; }
   .check-item {
     display: flex; align-items: flex-start; gap: 12px;
@@ -206,8 +174,6 @@
     border: solid var(--text); border-width: 0 2px 2px 0;
     transform: rotate(45deg);
   }
-
-  /* ── Toggle / switch ───────────────────────────────────────── */
   .toggle-row {
     display: flex; align-items: center; justify-content: space-between;
     padding: 8px 12px;
@@ -237,8 +203,6 @@
   .toggle.on { background: var(--green-solid); }
   .toggle.on::after { background: #fff; }
   .toggle.on::after { left: 16px; }
-
-  /* ── Form (live demo on top, then library) ─────────────────── */
   .specs-link {
     font-size: var(--fs-caption);
     color: var(--text-secondary);
@@ -246,14 +210,9 @@
     padding-top: 12px;
     line-height: 1.6;
   }
-  .specs-link b { color: var(--text); font-weight: 500; }
-</style></head>
+  .specs-link b { color: var(--text); font-weight: 500; }</style></head>
 <body>
-<div class="tierbar t1"><span class="tno">Tier 1</span><span class="twhat"><b>Web</b> (www / app / auth). The full design system: our component library and the <b>components.css</b> recipe. This is the one tier where the recipe is the contract, native tiers take the tokens and nothing else.</span><span class="ttok">--dur-fast · --ease-out · --yellow-solid · --radius-sm</span></div>
 
-<!-- ============================================================
-     FORM LIBRARY, follows the global theme (html.dark / no class)
-     ============================================================ -->
 <div class="surface">
 
   <div class="head">
@@ -262,12 +221,10 @@
     <span class="n">Form / Dropdown / Switch parity</span>
   </div>
 
-  <!-- ROW 1 · Text inputs -->
   <div class="grid">
     <div class="group full">
       <span class="label">Paste links</span>
       <textarea aria-label="Paste links" class="field" rows="3">magnet:?xt=urn:btih:…&amp;dn=ubuntu-24.04.1-desktop-amd64.iso</textarea>
-      <span class="hint">Paste torrent links, magnet links, direct links or links to video pages from popular video sites.</span>
     </div>
     <div class="group">
       <span class="label">Search</span>
@@ -290,19 +247,16 @@
     <div class="group">
       <span class="label">OAuth token · disabled</span>
       <input aria-label="OAuth token" class="field" value="••••••••••••••••••••" disabled />
-      <span class="hint">Read-only; an eye reveals it and a button copies it.</span>
     </div>
     <div class="group full">
       <span class="label">Description · textarea</span>
       <textarea aria-label="Description" class="field"></textarea>
-      <span class="hint">The description will be visible during authorization. 10 - 255 characters.</span>
     </div>
   </div>
 
-  <!-- ROW 2 · Pickers -->
   <div class="grid">
     <div class="group">
-      <span class="label">Native select <span class="proposed-tag">proposed</span></span>
+      <span class="label">Native select </span>
       <div class="select-wrap">
         <select aria-label="Native select" class="select">
           <option>Name</option>
@@ -314,7 +268,6 @@
         </select>
         <i class="ph-bold ph-caret-down caret"></i>
       </div>
-      <span class="hint">No visible native select in app.put.io.</span>
     </div>
     <div class="group">
       <span class="label">Dropdown, open · file sort</span>
@@ -332,7 +285,6 @@
           <div class="opt"><span>Watch Status</span></div>
         </div>
       </div>
-      <span class="hint">The selected option carries the direction; picking it again flips it.</span>
     </div>
     <div class="group">
       <span class="label">Segmented · billing period</span>
@@ -350,7 +302,6 @@
     </div>
   </div>
 
-  <!-- ROW 3 · Choices -->
   <div class="grid">
     <div class="group">
       <span class="label">Radio · target folder for transfers</span>
@@ -381,11 +332,9 @@
           <div class="radio-text">If I run out of space, make room by deleting the oldest files in the download folder PERMANENTLY. BEWARE! This is powerful.</div>
         </div>
       </div>
-      <span class="hint">No indeterminate state ships.</span>
     </div>
   </div>
 
-  <!-- ROW 4 · Toggles -->
   <div class="group full">
     <span class="label">Switch · setting row</span>
     <div class="toggle-row">
@@ -402,7 +351,6 @@
     </div>
   </div>
 
-  <div class="specs-link"><b>Shipped.</b> app.put.io builds these on Mantine inputs and theme-ui: radius 4, flaticon icons, GT America body text in every field (no mono). The checkbox fills nothing and draws a <code>--text</code> check; the switch turns <code>--green-solid</code>.</div>
 </div>
 
 </body></html>

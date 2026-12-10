@@ -11,12 +11,12 @@ const htmlPages = readdirSync(systemDir, { recursive: true, encoding: "utf8" })
   .sort();
 const readPage = (page: string) => readFileSync(path.join(systemDir, page), "utf8");
 
-// Fixed-mode product mockups (native/TV surfaces) pin one mode via <html
-// data-theme-lock>; everything else is checked in both light and dark.
+// Fixed-mode mockups pin one mode via <html data-theme-lock>; everything else
+// is checked in both light and dark.
 const isThemeLocked = (page: string) => /^<html[^>]*data-theme-lock=/m.test(readPage(page));
 
 // Axe the guide plus one representative per preview family (platform + kind
-// prefix, e.g. "web-c", "tv-p"): previews within a family share chrome and
+// prefix, e.g. "web-c", "web-p"): previews within a family share chrome and
 // patterns, and axing all of them tripled the suite's runtime.
 const familyOf = (page: string) => page.replace("/preview/", "").match(/^[a-z0-9]+-[a-z]/)?.[0] ?? page;
 const firstPreviewByFamily = new Map<string, string>();
@@ -31,15 +31,6 @@ const axePages = ["/design-system.html", ...firstPreviewByFamily.values()]
 // Radix/APCA palette: secondary text on raised surfaces lands just under WCAG-2.x
 // AA by design, so hold the 3:1 (AA-large) floor; non-contrast violations always block.
 const contrastFloor = 3;
-
-const tvFramePages = htmlPages.filter((page) => page.startsWith("/preview/") && readPage(page).includes('class="tvbox"'));
-
-const tvPatternFrames = [
-  ["/preview/roku-p03-continue-watching.html", ".rk-cw"],
-  ["/preview/roku-p04-conversion.html", ".rk-cv"],
-  ["/preview/tv-p04-resume.html", ".rsm"],
-  ["/preview/tv-p05-conversion.html", ".cvs"],
-] as const;
 
 const buttonHoverAliases = [
   [".btn-primary", "--button-primary-bg-hover"],
@@ -112,14 +103,8 @@ const passwordTogglePreviewPaths = [
   "/preview/web-p00d-auth-signup.html",
   "/preview/web-s06-auth.html",
 ] as const;
-// The Roku channel ships "use this activation code to log in", and its card documents that.
 const authCopyThemePreviews = htmlPages
-  .filter(
-    (pagePath) =>
-      pagePath.startsWith("/preview/")
-      && path.posix.basename(pagePath).includes("auth")
-      && !path.posix.basename(pagePath).startsWith("roku-"),
-  )
+  .filter((pagePath) => pagePath.startsWith("/preview/") && path.posix.basename(pagePath).includes("auth"))
   .flatMap<{
   pagePath: string;
   theme: "dark" | "light" | "locked";
@@ -470,108 +455,6 @@ test.describe("design.put.io static guide", () => {
     await expect.poll(async () => Math.abs((await gaps()).fieldToRowBottom)).toBeLessThanOrEqual(0.5);
   });
 
-  test("Apple transfer progress keeps its stock preview style @desktop", async ({ page }) => {
-    await page.goto("/preview/ios-s02-transfers.html", { waitUntil: "domcontentloaded" });
-    const cases = [
-      { selector: ".lprog", helper: "ios-progress-preview", pseudo: "", properties: ["background-color", "background-image", "height", "border-radius"] },
-    ];
-    for (const control of cases) {
-      const comparisons = await page.locator(control.selector).evaluateAll((elements, { helper, pseudo, properties }) =>
-        elements.map((element) => {
-          const reference = document.createElement("div");
-          reference.className = helper;
-          reference.style.visibility = "hidden";
-          reference.style.position = "absolute";
-          reference.style.setProperty("--ios-preview-progress", getComputedStyle(element).getPropertyValue("--ios-preview-progress"));
-          document.body.append(reference);
-          try {
-            const actual = getComputedStyle(element, pseudo);
-            const expected = getComputedStyle(reference, pseudo);
-            return properties.map((property) => ({ property, actual: actual.getPropertyValue(property), expected: expected.getPropertyValue(property) }));
-          } finally {
-            reference.remove();
-          }
-        }), control);
-      expect(comparisons.length, control.selector).toBeGreaterThan(0);
-      for (const properties of comparisons) {
-        for (const { property, actual, expected } of properties) {
-          expect(actual, `${control.selector}${control.pseudo} ${property}`).toBe(expected);
-        }
-      }
-    }
-  });
-
-  for (const pagePath of tvFramePages) {
-    test(`${pagePath} keeps its TV artboard visible @tv`, async ({ page }) => {
-      await page.goto(pagePath, { waitUntil: "domcontentloaded" });
-      const frames = await page.locator(".tvbox > .tvfit").evaluateAll((elements) =>
-        elements.map((element) => {
-          const frame = element.getBoundingClientRect();
-          const container = element.parentElement?.getBoundingClientRect();
-          if (!container) return { frameWidth: 0, frameHeight: 0, containerWidth: 0, containerHeight: 0, aspectRatio: 0, visibleRatio: 0 };
-          const visibleWidth = Math.max(0, Math.min(frame.right, container.right) - Math.max(frame.left, container.left));
-          const visibleHeight = Math.max(0, Math.min(frame.bottom, container.bottom) - Math.max(frame.top, container.top));
-          const frameArea = frame.width * frame.height;
-          return {
-            frameWidth: frame.width,
-            frameHeight: frame.height,
-            containerWidth: container.width,
-            containerHeight: container.height,
-            aspectRatio: container.height > 0 ? container.width / container.height : 0,
-            visibleRatio: frameArea > 0 ? (visibleWidth * visibleHeight) / frameArea : 0,
-          };
-        }),
-      );
-      expect(frames.length, `${pagePath} should contain a positioned TV frame`).toBeGreaterThan(0);
-      for (const frame of frames) {
-        expect(Math.abs(frame.aspectRatio - 16 / 9), `${pagePath} TV container aspect ratio`).toBeLessThan(0.01);
-        expect(Math.abs(frame.frameWidth - frame.containerWidth), `${pagePath} TV frame width scale`).toBeLessThanOrEqual(1);
-        expect(Math.abs(frame.frameHeight - frame.containerHeight), `${pagePath} TV frame height scale`).toBeLessThanOrEqual(1);
-        expect(frame.visibleRatio, `${pagePath} visible TV frame ratio`).toBeGreaterThan(0.99);
-      }
-    });
-  }
-
-  for (const [pagePath, selector] of tvPatternFrames) {
-    test(`${pagePath} keeps its 1920x1080 pattern visible @tv`, async ({ page }) => {
-      await page.goto(pagePath, { waitUntil: "domcontentloaded" });
-      const geometry = await page.locator(selector).evaluate((element) => {
-        const frame = element.getBoundingClientRect();
-        const container = element.parentElement?.getBoundingClientRect();
-        if (!container) return { width: 0, height: 0, visibleRatio: 0 };
-        const visibleWidth = Math.max(0, Math.min(frame.right, container.right) - Math.max(frame.left, container.left));
-        const visibleHeight = Math.max(0, Math.min(frame.bottom, container.bottom) - Math.max(frame.top, container.top));
-        const frameArea = frame.width * frame.height;
-        return {
-          width: frame.width,
-          height: frame.height,
-          visibleRatio: frameArea > 0 ? (visibleWidth * visibleHeight) / frameArea : 0,
-        };
-      });
-
-      expect(geometry.width, `${pagePath} pattern width`).toBe(1920);
-      expect(geometry.height, `${pagePath} pattern height`).toBe(1080);
-      expect(geometry.visibleRatio, `${pagePath} visible pattern ratio`).toBeGreaterThan(0.99);
-    });
-  }
-
-  test("Roku value-bearing rows reserve the computed value slot @tv", async ({ page }) => {
-    await page.goto("/preview/roku-c00-listitem.html", { waitUntil: "domcontentloaded" });
-    const rows = await page.locator(".rk-row:has(.val)").evaluateAll((elements) =>
-      elements.map((element) => {
-        const text = element.querySelector(".tx")?.getBoundingClientRect();
-        const value = element.querySelector(".val")?.getBoundingClientRect();
-        return { textRight: text?.right ?? 0, valueLeft: value?.left ?? 0 };
-      }),
-    );
-
-    expect(rows.length).toBeGreaterThan(0);
-    for (const row of rows) {
-      expect(row.textRight, "Roku text group right edge").toBeGreaterThan(0);
-      expect(row.textRight, "Roku text group must end before its value slot").toBeLessThanOrEqual(row.valueLeft + 0.5);
-    }
-  });
-
   test("gallery previews load once on scroll, follow theme and resize @desktop", async ({ page }) => {
     await page.addInitScript(() => {
       Storage.prototype.setItem = () => { throw new DOMException("Storage writes denied", "SecurityError"); };
@@ -624,11 +507,11 @@ test.describe("design.put.io static guide", () => {
     })).toBeLessThan(2);
     await expect(iframe).toHaveCount(1);
 
-    const nativeCard = page.locator('.embed:has(a.open[href="./preview/ios-e10-tabbar.html"])');
-    await expect(nativeCard.locator("iframe")).toHaveCount(0);
+    const lockedCard = page.locator('.embed:has(a.open[href="./preview/web-p06-player.html"])');
+    await expect(lockedCard.locator("iframe")).toHaveCount(0);
     await page.locator("#theme-toggle").click();
-    await nativeCard.scrollIntoViewIfNeeded();
-    await expect(nativeCard.locator("iframe").contentFrame().locator("html")).toHaveClass(/dark/);
+    await lockedCard.scrollIntoViewIfNeeded();
+    await expect(lockedCard.locator("iframe").contentFrame().locator("html")).toHaveClass(/dark/);
   });
 
   test("form callout states consume their semantic token groups in both modes @desktop", async ({ page }) => {
@@ -1115,47 +998,6 @@ test.describe("design.put.io static guide", () => {
     await expect(submit).toBeDisabled();
     await expect(submit).toHaveAttribute("aria-live", "polite");
     await expect(submit).toHaveAttribute("aria-atomic", "true");
-  });
-
-  test("TV focus uses the canonical fill and border treatments @tv", async ({ page }) => {
-    await page.goto("/preview/tv-f01-focus.html", { waitUntil: "domcontentloaded" });
-    const active = await resolvedCssColor(page, "--component-bg-active");
-    const hoverBorder = await resolvedCssColor(page, "--border-hover");
-    const rowStyles = await page.locator(".row.focused").first().evaluate((element) => {
-      const styles = getComputedStyle(element);
-      // tv.css declares no border on rows at all (a fill, never an edge), so
-      // assert the width — borderTopColor computes to currentColor either way.
-      return { background: styles.backgroundColor, borderWidth: styles.borderTopWidth };
-    });
-    const buttonStyles = await page.locator(".btn.focused").first().evaluate((element) => {
-      const styles = getComputedStyle(element);
-      return { background: styles.backgroundColor, border: styles.borderTopColor, borderWidth: styles.borderTopWidth };
-    });
-    const restingButtonWidth = await page.locator(".btn:not(.focused)").first().evaluate((element) => getComputedStyle(element).borderTopWidth);
-
-    expect(rowStyles).toEqual({ background: active, borderWidth: "0px" });
-    // tv.put.io draws the edge at --border-width, identical at rest and in focus.
-    expect(buttonStyles).toEqual({ background: active, border: hoverBorder, borderWidth: "1px" });
-    expect(restingButtonWidth).toBe("1px");
-  });
-
-  test("TV search field shares the button focus recipe @tv", async ({ page }) => {
-    await page.goto("/preview/tv-s03-search.html", { waitUntil: "domcontentloaded" });
-    await page.addStyleTag({ content: "* { transition: none !important; }" });
-    const recipe = (selector: string) =>
-      page.locator(selector).first().evaluate((element) => {
-        const styles = getComputedStyle(element);
-        return { background: styles.backgroundColor, border: styles.borderTopColor, borderWidth: styles.borderTopWidth };
-      });
-    const resting = { field: await recipe(".sfield"), button: await recipe(".btn") };
-    for (const selector of [".sfield", ".btn"]) {
-      await page.locator(selector).first().evaluate((element) => element.classList.add("focused"));
-    }
-    const focused = { field: await recipe(".sfield"), button: await recipe(".btn") };
-
-    expect(resting.field).toEqual(resting.button);
-    expect(focused.field).toEqual(focused.button);
-    expect(focused.field.borderWidth).toBe("1px");
   });
 
   for (const pagePath of axePages) {

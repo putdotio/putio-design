@@ -126,75 +126,6 @@ function assertIncludes(source: string, value: string, label: string) {
   assert(source.includes(value), `${label} must include ${value}`);
 }
 
-function assertExcludes(source: string, value: string, label: string) {
-  assert(!source.includes(value), `${label} must not include ${value}`);
-}
-
-function isSemVer(value: unknown): value is string {
-  if (typeof value !== "string") return false;
-  return /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*)(?:\.(?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*))*))?(?:\+([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?$/.test(
-    value,
-  );
-}
-
-function isIsoCalendarDate(value: unknown): value is string {
-  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const date = new Date(`${value}T00:00:00Z`);
-  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
-}
-
-function htmlElementsMatchingOpeningTag(source: string, matchesOpeningTag: (openingTag: string) => boolean): string[] {
-  const renderedSource = source.replace(/<!--[\s\S]*?-->/g, "");
-  const elements: string[] = [];
-  const openingTags = /<([a-z][\w:-]*)\b[^>]*>/gi;
-  for (const opening of renderedSource.matchAll(openingTags)) {
-    const openingTag = opening[0];
-    if (!matchesOpeningTag(openingTag) || /\/\s*>$/.test(openingTag)) continue;
-
-    const matchingTags = new RegExp(`<\\/?${opening[1]}\\b[^>]*>`, "gi");
-    matchingTags.lastIndex = (opening.index ?? 0) + openingTag.length;
-    let depth = 1;
-    let closingIndex: number | undefined;
-    let match: RegExpExecArray | null;
-    while ((match = matchingTags.exec(renderedSource)) !== null) {
-      if (match[0].startsWith("</")) {
-        depth -= 1;
-      } else if (!/\/\s*>$/.test(match[0])) {
-        depth += 1;
-      }
-      if (depth === 0) {
-        closingIndex = matchingTags.lastIndex;
-        break;
-      }
-    }
-
-    assert(closingIndex !== undefined, `Missing closing tag for ${openingTag}`);
-    elements.push(renderedSource.slice(opening.index, closingIndex));
-  }
-  return elements;
-}
-
-function htmlAttribute(element: string, name: string): string | undefined {
-  const openingTag = element.slice(0, element.indexOf(">") + 1);
-  return new RegExp(`\\s${name}\\s*=\\s*(["'])(.*?)\\1`, "i").exec(openingTag)?.[2];
-}
-
-function htmlOpeningClasses(element: string): string[] {
-  return htmlAttribute(element, "class")?.split(/\s+/) ?? [];
-}
-
-function htmlElementsWithClass(source: string, className: string, ...additionalClasses: string[]): string[] {
-  return htmlElementsMatchingOpeningTag(source, (openingTag) => {
-    const classes = htmlOpeningClasses(openingTag);
-    return [className, ...additionalClasses].every((value) => classes.includes(value));
-  });
-}
-
-function htmlElementsWithAttribute(source: string, attributeName: string): string[] {
-  const attribute = new RegExp(`\\s${attributeName}(?:\\s*=|\\s|/?>)`, "i");
-  return htmlElementsMatchingOpeningTag(source, (openingTag) => attribute.test(openingTag));
-}
-
 // WCAG relative luminance of an opaque hsl() colour; field chrome is all neutral.
 function hslLuminance(value: string | number): number {
   const match = /^hsl\(\s*([\d.]+),\s*([\d.]+)%,\s*([\d.]+)%\s*\)$/.exec(String(value));
@@ -364,230 +295,11 @@ async function checkDesignMd(flat: Record<string, TokenRecord>) {
   assert(data.components?.["file-row"]?.icon === "{colors.brand}", "DESIGN.md file-row.icon must alias colors.brand");
 }
 
-async function checkAppleContract() {
-  const files = {
-    contract: "platforms/apple/DESIGN.md",
-    css: "system/preview/_apple.css",
-    folders: "system/preview/ios-e00-list-row.html",
-    searchfield: "system/preview/ios-e08-searchfield.html",
-    glass: "system/preview/ios-e05-glass-button.html",
-    progress: "system/preview/ios-e09-progress.html",
-    tabs: "system/preview/ios-e10-tabbar.html",
-    navbar: "system/preview/ios-e11-navbar.html",
-    sheet: "system/preview/ios-e12-sheet.html",
-    empty: "system/preview/ios-e15-emptystate.html",
-    gauge: "system/preview/ios-e16-gauge.html",
-    shell: "system/preview/ios-s00-shell.html",
-    fileScreen: "system/preview/ios-s01-files.html",
-    transfers: "system/preview/ios-s02-transfers.html",
-    settings: "system/preview/ios-s04-settings.html",
-  } as const;
-  const contents = Object.fromEntries(
-    await Promise.all(Object.entries(files).map(async ([name, file]) => [name, await readFile(path.join(root, file), "utf8")])),
-  ) as Record<keyof typeof files, string>;
-  const metadata = parse(extractFrontmatter(contents.contract)) as {
-    version?: string;
-    reviewed?: { date?: string };
-  };
-
-  const semVerCases = {
-    valid: ["0.0.0", "1.2.3", "1.0.0-alpha", "1.0.0-alpha.1", "1.0.0+build.01", "1.0.0-beta.2+build.5"],
-    invalid: ["01.0.0", "1.01.0", "1.0.01", "1.0.0-01", "1.0", "v1.0.0", "1.0.0+"],
-  };
-  for (const value of semVerCases.valid) assert(isSemVer(value), `SemVer validator must accept ${value}`);
-  for (const value of semVerCases.invalid) assert(!isSemVer(value), `SemVer validator must reject ${value}`);
-  const calendarDateCases = {
-    valid: ["2000-02-29", "2024-02-29", "2026-04-30"],
-    invalid: ["1900-02-29", "2026-02-29", "2026-04-31", "2026-13-01", "2026-00-01", "2026-01-00"],
-  };
-  for (const value of calendarDateCases.valid) assert(isIsoCalendarDate(value), `Date validator must accept ${value}`);
-  for (const value of calendarDateCases.invalid) assert(!isIsoCalendarDate(value), `Date validator must reject ${value}`);
-  assert(isSemVer(metadata.version), "Apple contract version must use SemVer");
-  assert(isIsoCalendarDate(metadata.reviewed?.date), "Apple contract review date must be a valid ISO calendar date");
-
-  const stateFragments = htmlElementsWithClass(contents.gauge, "el-state");
-  const states = stateFragments.map((fragment) => htmlAttribute(fragment, "data-download-state"));
-  assert(
-    states.join(",") === "idle,queued,downloading,downloaded,failed",
-    "Gauge card must bind the five download states in order",
-  );
-  const stateGlyphs = [
-    ["ph", "ph-download-simple"], ["ph", "ph-clock"], ["ph-fill", "ph-stop"],
-    ["ph-fill", "ph-check-circle"], ["ph", "ph-download-simple"],
-  ];
-  for (const [index, fragment] of stateFragments.entries()) {
-    const glyphs = [...htmlElementsWithClass(fragment, "ph"), ...htmlElementsWithClass(fragment, "ph-fill")];
-    assert(glyphs.length === 1, `${states[index]} must have one glyph`);
-    const classes = htmlOpeningClasses(glyphs[0]);
-    assert(stateGlyphs[index].every((value) => classes.includes(value)), `${states[index]} must use its contracted glyph`);
-    // legacy draws its own 2pt ring (DownloadsTableViewCell): a --line track under a --yellow-solid fill.
-    const ring = /<svg\b[\s\S]*?<\/svg>/.exec(fragment)?.[0] ?? "";
-    assert(Boolean(ring) === (states[index] === "downloading"), `${states[index]} download ring ownership`);
-    if (ring) {
-      assertIncludes(ring, 'stroke="var(--line)"', "Download ring track");
-      assertIncludes(ring, 'stroke="var(--yellow-solid)"', "Download ring fill");
-      assertIncludes(ring, 'stroke-width="2"', "Download ring stroke");
-    }
-  }
-  const failedReasonOwners = htmlElementsWithAttribute(stateFragments[4], "data-reason-owner");
-  assert(failedReasonOwners.length === 1, "Failed must have one reason owner");
-  assert(htmlOpeningClasses(failedReasonOwners[0]).includes("sd"), "Failed reason must belong to its subtitle");
-  assert(failedReasonOwners[0].replace(/<[^>]*>/g, "").trim().length > 0, "Failed subtitle must describe reason ownership");
-  assert(htmlAttribute(failedReasonOwners[0], "data-reason-owner") === "row-subtitle", "Failed reason owner must identify the row subtitle");
-  assertIncludes(contents.progress, "ios-progress-preview", "ProgressView card");
-  assertExcludes(contents.progress, "--component-bg-active", "ProgressView card");
-  // legacy's only UIProgressView (VideoConversion.storyboard) tracks on --line.
-  const progressBars = htmlElementsWithClass(contents.progress, "ios-progress-preview");
-  assert(progressBars.length > 0, "Progress card must show the conversion bar");
-  for (const bar of progressBars) assertIncludes(bar, "background:var(--line)", "Conversion progress track");
-  const transferProgress = htmlElementsWithClass(contents.transfers, "lprog");
-  assert(transferProgress.length === 4, "Transfers card must show four row progress examples");
-  assert(
-    transferProgress.every((element) => htmlOpeningClasses(element).includes("ios-progress-preview")),
-    "Transfers row progress must use the system-track preview helper",
-  );
-
-  for (const selector of [".ios-navbar .back", ".ios-navbar .act", ".cuv .cuv-a"]) {
-    assertIncludes(cssRule(contents.css, selector), "var(--yellow-solid)", `${selector} tint`);
-  }
-  // legacy tints windows, bars and cells with --yellow-text-secondary (Stylize.swift).
-  assertIncludes(contents.navbar, "--yellow-text-secondary", "Shipped tint");
-  assertIncludes(contents.contract, "App-authored text", "App-authored accent exception");
-  assertIncludes(contents.contract, "--yellow-text-secondary", "App-authored accent exception");
-
-  assertIncludes(contents.contract, "At most one prominent glass capsule appears on a screen.", "Glass prominence limit");
-  for (const [name, source] of Object.entries({ empty: contents.empty, fileScreen: contents.fileScreen })) {
-    for (const action of htmlElementsWithClass(source, "cuv-a")) {
-      assert(htmlOpeningClasses(action).includes("ios-bordered-action"), `${name} content action must be bordered`);
-      for (const glassClass of ["gbtn", "gcap"]) {
-        assert(htmlElementsWithClass(action, glassClass).length === 0, `${name} content action must not use ${glassClass}`);
-      }
-    }
-  }
-  const previewDirectory = path.join(root, "system/preview");
-  const screenFiles = (await readdir(previewDirectory)).filter((file) => /^ios-s\d+.*\.html$/.test(file));
-  const prominentCapsules = (source: string) => [
-    ...htmlElementsWithClass(source, "gbtn", "prominent"),
-    ...htmlElementsWithClass(source, "gcap", "prominent"),
-  ];
-  const screenElements = (source: string) => [
-    ...htmlElementsWithClass(source, "iphone"),
-    ...htmlElementsWithClass(source, "ipad"),
-  ];
-  const screenFixture = `<div data-class="metadata" class="preview iphone"><div class="glass gbtn prominent"></div>
-    <div class='prominent gcap glass'></div></div><div class="ipad preview"><div class="gbtn"></div></div>
-    <!-- <div class="iphone"><div class="gbtn prominent"></div></div> -->`;
-  const fixtureScreens = screenElements(screenFixture);
-  assert(fixtureScreens.length === 2, "Screen parsing must use the real class attribute, accept additional classes and ignore comments");
-  assert(prominentCapsules(fixtureScreens[0]).length === 2, "Capsule counting must accept reordered and additional classes");
-  assert(prominentCapsules(fixtureScreens[1]).length === 0, "Capsule counting must stay within each screen");
-  for (const file of screenFiles) {
-    const source = await readFile(path.join(previewDirectory, file), "utf8");
-    for (const [index, screen] of screenElements(source).entries()) {
-      assert(prominentCapsules(screen).length <= 1, `${file} screen ${index + 1} must have at most one prominent glass capsule`);
-    }
-  }
-  for (const [name, source] of Object.entries(contents)) {
-    for (const className of ["system-search", "system-back", "system-clear", "system-check", "system-chevron"]) {
-      for (const glyph of htmlElementsWithClass(source, className)) {
-        assert(/^<svg\s/i.test(glyph), `${name} ${className} must use an inline SVG`);
-        assertIncludes(glyph, 'viewBox="0 0 24 24"', `${name} ${className} view box`);
-        const paths = [...glyph.matchAll(/<path\b[^>]*\sd\s*=\s*(["'])(.*?)\1/gi)];
-        const circles = [...glyph.matchAll(/<circle\b[^>]*\sr\s*=\s*(["'])(.*?)\1/gi)];
-        assert(
-          paths.some(([, , data]) => data.trim().length > 0)
-            || circles.some(([, , radius]) => Number.isFinite(Number(radius)) && Number(radius) > 0),
-          `${name} ${className} must have nonempty vector geometry`,
-        );
-        assert(glyph.replace(/<[^>]*>/g, "").trim() === "", `${name} ${className} must not depend on font glyphs`);
-      }
-    }
-  }
-
-  const systemChromeSelectors = [
-    ".ios-status",
-    ".ios-largetitle",
-    ".ios-navbar .back",
-    ".ios-navbar .nt",
-    ".ios-tabbar",
-    ".ios-searchfield",
-    ".ipad-sidetitle",
-    ".wos-time",
-    ".wos-title",
-    ".tvos-tabbar",
-  ];
-  for (const selector of systemChromeSelectors) {
-    assertIncludes(cssRule(contents.css, selector), "-apple-system", `${selector} system typography`);
-  }
-  const authoredControlSelectors = [
-    ".ios-navbar .act",
-    ".ios-segmented",
-    ".ipad-toolbar .tt",
-    ".ios-swipe .sa",
-    ".ios-ctx .ci",
-  ];
-  for (const selector of authoredControlSelectors) {
-    assertExcludes(cssRule(contents.css, selector), "-apple-system", `${selector} app-authored typography`);
-  }
-
-  assertIncludes(cssRule(contents.css, ".ios-tabbar .tab i"), "font-size: 24px", "Tab glyph box");
-  assertIncludes(contents.tabs, "24pt intrinsic Phosphor box", "Tab glyph contract card");
-  const systemCheckRule = cssRule(contents.css, ".ios-row .chev.system-check");
-  assertIncludes(systemCheckRule, "font-size: 20px", "System-owned selection checkmark");
-  assertIncludes(systemCheckRule, "color: var(--yellow-solid)", "System-owned selection checkmark");
-  const systemSearchControls = [
-    // legacy has one UISearchController, on the root Files screen; no Search tab.
-    ["Search field card", contents.searchfield, "u-search"],
-    ["Shell Search field", contents.shell, "u-search"],
-    ["Files Search field", contents.fileScreen, "u-search"],
-    ["Transfers Search capsule", contents.transfers, "ios-searchcap"],
-  ] as const;
-  for (const [label, source, className] of systemSearchControls) {
-    const controls = htmlElementsWithClass(source, className);
-    assert(controls.length > 0, `${label} must exist`);
-    for (const control of controls) {
-      assert(htmlElementsWithClass(control, "system-search").length === 1, `${label} must have one system-owned Search glyph`);
-      assertExcludes(control, "ph-", `${label} system-owned Search glyph`);
-    }
-  }
-  const clearOwners = htmlElementsWithAttribute(contents.searchfield, "data-system-clear-owner");
-  assert(clearOwners.length === 1, "Search field card must have one clear-button owner");
-  assert(htmlElementsWithClass(clearOwners[0], "system-clear").length === 1, "Search field card must have one system-owned clear glyph");
-  assertExcludes(clearOwners[0], "ph-", "Search field card system-owned clear glyph");
-  for (const [name, source] of Object.entries({
-    navbar: contents.navbar,
-    fileScreen: contents.fileScreen,
-  })) {
-    const backControls = htmlElementsWithClass(source, "back");
-    assert(backControls.length > 0, `${name} system-owned back control must exist`);
-    for (const backControl of backControls) {
-      assert(htmlElementsWithClass(backControl, "system-back").length === 1, `${name} must have one system-owned back glyph`);
-      assertExcludes(backControl, "ph-", `${name} system-owned back glyph`);
-    }
-  }
-  for (const [name, source] of Object.entries({
-    folders: contents.folders,
-    shell: contents.shell,
-    fileScreen: contents.fileScreen,
-  })) {
-    const folderRows = htmlElementsWithClass(source, "ios-row").filter(
-      (row) => htmlElementsWithClass(row, "ph-folder").length > 0,
-    );
-    assert(folderRows.length > 0, `${name} must show a folder row`);
-    // legacy draws a Phosphor caret on folders (FilesTableViewCell), not a system chevron.
-    for (const [index, row] of folderRows.entries()) {
-      assert(htmlElementsWithClass(row, "ph-caret-right").length === 1, `${name} folder row ${index + 1} must have one Phosphor caret`);
-      assert(htmlElementsWithClass(row, "system-chevron").length === 0, `${name} folder row ${index + 1} must not draw a system chevron`);
-    }
-  }
-  assertIncludes(contents.folders, "UITableViewCell", "Folder row source");
-}
-
 // Web spacing follows Tailwind's 4px unit: padding, margin and gap are multiples of 4px, with 1px and 2px
-// left for hairline nudges. TV and Roku keep their 3px FHD grid, and native shells keep platform metrics.
+// left for hairline nudges.
 const spacingGridFiles = async () => {
   const preview = (await readdir(path.join(root, "system/preview"))).filter(
-    (file) => /^(web-|[01]\d)/.test(file) || ["_tier.css", "_frame.css", "_element.css"].includes(file),
+    (file) => /^(web-|[01]\d)/.test(file),
   );
   return ["system/components.css", "system/design-system.html", ...preview.map((file) => `system/preview/${file}`)];
 };
@@ -596,7 +308,6 @@ const spacingDeclaration = /(?<![-\w])((?:padding|margin)(?:-(?:top|right|bottom
 function offGridSpacing(css: string): string[] {
   const found: string[] = [];
   for (const [, selector, body] of css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]*)\{([^{}]*)\}/g)) {
-    if (/\.tv\b/.test(selector)) continue;
     for (const [declaration, , value] of body.matchAll(spacingDeclaration)) {
       for (const [, amount] of value.matchAll(/(?<![\w.#])-?(\d+(?:\.\d+)?)px/g)) {
         const px = Number(amount);
@@ -659,27 +370,6 @@ async function checkCss(flat: Record<string, TokenRecord>) {
   for (const selector of ['.field[aria-invalid="true"]:focus-visible', '.otp:has(.otp-input[aria-invalid="true"]):focus-within .otp-slot[data-state="active"]']) {
     assertIncludes(cssRule(componentCss, selector), "var(--red-solid)", `${selector} focus colour`);
   }
-  const tvCss = await readFile(path.join(root, "system/tv.css"), "utf8");
-  assert(!/!important/.test(tvCss), "tv.css 10-foot styles must not use !important");
-  assert(!/^:root\s*\{[\s\S]*?--surf-/m.test(tvCss), "TV-specific tokens must be scoped to .tv, not :root");
-  assert(!/^\.tv-content\s*\{/m.test(tvCss), "tv.css component selectors must remain scoped under .tv");
-
-  // tv.css mirrors the tv.focus group under .tv because mode "tv" tokens are absent from tokens.css.
-  const tvDeclarations = cssDeclarations(tvCss, ".tv");
-  const darkByCssName = new Map(
-    Object.values(flat)
-      .filter((token) => token.mode === "dark" || token.mode === "global")
-      .map((token) => [token.cssName, token.value]),
-  );
-  const focusTokens = Object.entries(flat).filter(([name]) => name.startsWith("tv.focus."));
-  assert(focusTokens.length > 0, "tv.focus tokens must exist");
-  for (const [name, token] of focusTokens) {
-    const declared = tvDeclarations.get(token.cssName);
-    assert(declared, `tv.css .tv must declare ${token.cssName} for ${name}`);
-    const alias = /^var\((--[a-z0-9-]+)\)$/.exec(declared);
-    const resolved = alias ? darkByCssName.get(alias[1]) : declared;
-    assert(resolved === token.value, `tv.css ${token.cssName} must resolve to ${name} (${token.value}), got ${declared}`);
-  }
 }
 
 // Deprecated names stay published for consumers; the guide reads their replacements.
@@ -711,7 +401,6 @@ await Promise.all(
 const flat = JSON.parse(await readFile(path.join(root, "dist/tokens.flat.json"), "utf8")) as Record<string, TokenRecord>;
 checkTokens(flat);
 await checkDesignMd(flat);
-await checkAppleContract();
 await checkHtmlLinks();
 await checkCssEscapes();
 await checkCss(flat);
