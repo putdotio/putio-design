@@ -7,7 +7,7 @@ import { planSync, type LiveToken, type PaperToken, type SyncPlan } from "./pape
 
 type Json = Record<string, unknown>;
 type ToolResult = { content: Array<{ type: string; text?: string }>; isError?: boolean };
-type Resource = { id: string; name: string; type: string; parentId?: string };
+type Resource = { id: string; name: string; type: string; parentId?: string; archived?: boolean };
 type TokenResult = { name: string; result?: string; error?: string };
 
 const { values: args } = parseArgs({
@@ -96,7 +96,7 @@ async function main(): Promise<number> {
 
   const folders = (await resources()).filter((r) => r.type === "folder" && r.name === args.folder);
   if (folders.length !== 1) throw new Error(`Expected one Paper folder named "${args.folder}", found ${folders.length}`);
-  const files = (await resources(folders[0]?.id)).filter((r) => r.type === "file" && (!args.file || args.file.includes(r.name)));
+  const files = (await resources(folders[0]?.id)).filter((r) => r.type === "file" && !r.archived && (!args.file || args.file.includes(r.name)));
   if (files.length === 0) throw new Error(`No Paper files to sync in "${args.folder}"`);
 
   let failed = false;
