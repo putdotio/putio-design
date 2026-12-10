@@ -1,21 +1,13 @@
 <!DOCTYPE html>
 <html lang="en" class="dark"><head>
 <script>
-  /* Theme bootstrap: runs synchronously before paint.
-     One token-driven design system. .dark on <html> = dark; no class = light.
-     Lock: <html data-theme-lock="dark"> pins the file to one mode (used for
-       fixed-mode product mockups: TV and native surfaces).
-     Standalone: 'putio-ds-theme' from localStorage (shared with the guide).
-     URL ?theme=light|dark wins for screenshots / shared links.
-     Embedded: parent broadcasts theme via postMessage (handled in _resize.js,
-       which also respects the lock). */
   (function () {
     var root = document.documentElement;
     function setDark(b) { root.classList.toggle('dark', !!b); }
     var lock = root.getAttribute('data-theme-lock');
     if (lock === 'dark')  { setDark(true);  return; }
     if (lock === 'light') { setDark(false); return; }
-    var dark = true;                                       // default
+    var dark = true;
     try {
       var saved = localStorage.getItem('putio-ds-theme');
       if (saved === 'light') dark = false;
@@ -33,79 +25,47 @@
 <link rel="stylesheet" href="https://static.put.io/fonts/berkeley-mono/variable/font.css">
 <link rel="stylesheet" href="../tokens.css">
 <link rel="stylesheet" href="../components.css">
-<link rel="stylesheet" href="./_tier.css">
 <script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
-<style>
-  html, body { background: var(--app-bg); color: var(--text); }
+<style>  html, body { background: var(--app-bg); color: var(--text); }
   .preview-shell { padding: 28px 32px 36px; display:flex; flex-direction:column; gap: 24px; }
   .btn-row { display:flex; gap: 8px; align-items:center; flex-wrap: wrap; }
-  
-  
-  .note {max-width: 760px}
-  
-  
-  .tip b { color: var(--text); font-weight: 500; }
-  .tip code { font-family: var(--font-mono); color: var(--yellow-text-secondary); font-size: var(--fs-caption); }
-
-  /* ===== Pairing-rule demo, a fixed dark bar (a .dark-scoped region:
-     the sanctioned way to build a dark header on any page, tokens
-     re-resolve inside it; never hand-pick dark literals) ===== */
   .pair-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 920px; }
   .pair { margin: 0; display: flex; flex-direction: column; gap: 8px; }
   .mini-hdr { position: relative; display: flex; align-items: center; gap: 8px; height: var(--nav-height); padding: 0 16px; border-radius: var(--radius-md); background: var(--bg); border: 1px solid var(--line); }
-  /* redline guides: the shared btn-md box, drawn FROM --button-height-md
-     (same token the buttons and the anti-pattern box read) so the proof
-     tracks the token instead of rotting at a hardcoded 32px */
   .mini-hdr .rl { position: absolute; left: 12px; right: 12px; top: 0; bottom: 0; margin: auto 0; height: calc(var(--button-height-md) * var(--tw-fs, 1)); border-top: 1px dashed var(--yellow-border); border-bottom: 1px dashed var(--yellow-border); opacity: 0.6; pointer-events: none; }
   .mini-hdr .rl span { position: absolute; left: 128px; top: 50%; transform: translateY(-50%); font-family: var(--font-mono); font-size: var(--fs-caption); letter-spacing: 0.04em; color: var(--yellow-text-secondary); }
-  .mini-hdr .wordmark { height: 18.67px; display: block; } /* ink 16px: the padded wordmark carries 16u top padding (376:112); box = ink × 7/6 */
+  .mini-hdr .wordmark { height: 18.67px; display: block; }
   .mini-hdr .spacer { flex: 1; }
   .pair figcaption { font-size: var(--fs-caption); color: var(--text-secondary); line-height: 1.55; }
-  .pair figcaption code { font-family: var(--font-mono); color: var(--yellow-text-secondary); font-size: var(--fs-caption); }
-  .pair figcaption b { color: var(--text); font-weight: 500; }
   .pair.dont figcaption i { color: var(--red-text-secondary); }
   .pair.do figcaption i { color: var(--green-text-secondary); }
-  /* the "never" outline: intentionally raw border/fill values, see markup
-     comment. The BOX mirrors .btn-md from the same height token (× --tw-fs,
-     components.css's breakpoint type scaler, unset = 1 here) so the demo
-     stays an equal-box proof under any future token change. */
   .outline-dont { height: calc(var(--button-height-md) * var(--tw-fs, 1)); padding: 0 12px; border-radius: var(--button-radius); background: transparent; border: 1px solid rgb(255 255 255 / 0.15); color: var(--text); text-transform: uppercase; letter-spacing: 0.8px; }</style><script src="./_resize.js" defer></script>
 </head>
 <body>
-<div class="tierbar t1"><span class="tno">Tier 1</span><span class="twhat"><b>Web</b> (www / app / auth). The full design system: our component library and the <b>components.css</b> recipe. This is the one tier where the recipe is the contract, native tiers take the tokens and nothing else.</span><span class="ttok">--button-height-md · --tw-fs · --yellow-border · --nav-height</span></div>
 <div class="preview-shell">
 
-  <div class="label">Variants <small>· primary / success / danger / info / invert / default / ghost</small></div>
+  <div class="label">Variants</div>
   <div class="btn-row">
     <button class="btn-primary">Save changes</button>
     <button class="btn-success">Go to file</button>
     <button class="btn-danger">Delete</button>
-    <button class="btn-info">Info</button><span class="proposed-tag">proposed</span>
+    <button class="btn-info">Info</button>
     <button class="btn-invert">Start a chat</button>
     <button class="btn-default">Cancel</button>
-    <button class="btn-ghost">Sign in</button><span class="proposed-tag">proposed</span>
+    <button class="btn-ghost">Sign in</button>
   </div>
 
-  <div class="tip">
-    <b>Three tiers, one axis, emphasis.</b> <code>btn-primary</code> is the <b>brand fill</b>: at most one per action group; yellow is reserved for it. <code>btn-default</code> is the <b>secondary</b> tier: a quiet fill plus a <code>--border</code> step, so it reads to a hard edge exactly like a solid (<code>--button-secondary-*</code> aliases the same pair for shadcn imports). <code>btn-ghost</code> is the <b>third tier</b>: text only, no fill, no border.<br><br>
-      <code>--button-ghost-fg</code> resting; hover paints <code>--button-ghost-bg-hover</code> and lifts the label to <code>--button-ghost-fg-hover</code>, so the faint fill is never the only cue. Use it for the header <b>Sign in</b>, toolbar text actions, <b>Cancel</b> beside a filled confirm. <b>Outline is not a tier</b>: the system ships no transparent-fill bordered button.<br><br>
-      <b>Shipped.</b> app.put.io's theme-ui <code>Button</code> has these variants minus ghost (<code>warning</code> aliases primary), radius 4, flaticon icons, a 1.5px <code>border-hover</code> focus ring. auth.put.io builds this recipe from <code>@putdotio/design</code> with Phosphor and defines ghost, but no screen uses ghost. Neither app uses info.
-  </div>
-
-  <div class="label">Pairing rule <small>· never a border-only box beside a solid fill</small><span class="proposed-tag">proposed</span></div>
+  <div class="label">Pairing rule</div>
   <div class="pair-grid">
     <figure class="pair dont">
       <div class="mini-hdr dark">
         <span class="rl" aria-hidden="true"><span>btn-md</span></span>
         <img class="wordmark" src="../assets/logo-retro-dark.svg" alt="put.io">
         <span class="spacer"></span>
-        <!-- The anti-pattern, verbatim from the www.put.io incident: a hand-rolled
-             outline with a 15%-white hairline. Deliberately raw values, this is
-             the "never" example, not system vocabulary. -->
         <button class="outline-dont">Sign in</button>
-        <button class="btn-primary btn-md">Try it for $0.99</button>
+        <button class="btn-primary btn-md">Get started</button>
       </div>
-      <figcaption><i class="ph-bold ph-x" aria-hidden="true"></i> <b>Never.</b> The dashes mark the shared <code>btn-md</code> box, all three boxes are drawn from <code>--button-height-md</code>, so they are equal by construction; the <b>read</b> is not. A sub-20% hairline's soft edge resolves shorter beside the fill's hard edge, and a second bordered box competes with the CTA.</figcaption>
+      <figcaption><i class="ph-bold ph-x" aria-hidden="true"></i> Don&#8217;t</figcaption>
     </figure>
     <figure class="pair do">
       <div class="mini-hdr dark">
@@ -113,13 +73,13 @@
         <img class="wordmark" src="../assets/logo-retro-dark.svg" alt="put.io">
         <span class="spacer"></span>
         <button class="btn-ghost btn-md">Sign in</button>
-        <button class="btn-primary btn-md">Try it for $0.99</button>
+        <button class="btn-primary btn-md">Get started</button>
       </div>
-      <figcaption><i class="ph-bold ph-check" aria-hidden="true"></i> <b>Instead.</b> Ghost beside the fill: at rest there is <b>no second box to mis-read</b>: one hard edge, hierarchy intact. Hover's quiet fill is transient and snaps to the same guides. If both must be boxed, both must <b>fill</b> (<code>btn-default</code>) with a border at <code>--border</code>: never a hairline on transparent.</figcaption>
+      <figcaption><i class="ph-bold ph-check" aria-hidden="true"></i> Do</figcaption>
     </figure>
   </div>
 
-  <div class="label">Sizes <small>· lg 36 · md 32 · sm 28 · xs 24 · app.put.io defaults to md, auth.put.io to lg</small></div>
+  <div class="label">Sizes</div>
   <div class="btn-row">
     <button class="btn-primary">Large</button>
     <button class="btn-primary btn-md">Medium</button>
@@ -136,22 +96,17 @@
     </button>
   </div>
 
-  <div class="label">Quiet icon buttons <small>· the ghost appearance on icon-only controls, the default inside rows &amp; toolbars</small></div>
+  <div class="label">Quiet icon buttons</div>
   <div class="btn-row">
     <button class="btn-quiet btn-icon btn-sm" aria-label="Dismiss"><i class="ph ph-x"></i></button>
     <button class="btn-quiet btn-icon btn-sm" aria-label="Settings"><i class="ph ph-gear"></i></button>
     <button class="btn-quiet btn-icon btn-sm" aria-label="Regenerate"><i class="ph ph-arrow-clockwise"></i></button>
     <button class="btn-quiet btn-icon btn-sm" aria-label="Show password"><i class="ph ph-eye"></i></button>
     <button class="btn-quiet btn-icon btn-sm" aria-label="Dismiss" disabled><i class="ph ph-x"></i></button>
-    <button class="btn-quiet btn-danger btn-icon btn-sm" aria-label="Delete"><i class="ph ph-trash"></i></button><span class="proposed-tag">proposed</span>
+    <button class="btn-quiet btn-danger btn-icon btn-sm" aria-label="Delete"><i class="ph ph-trash"></i></button>
   </div>
 
-  <div class="tip">
-    <b>Two appearances, one variant set.</b> An icon button is <b>quiet by default</b>: transparent at rest, the variant colour in the glyph, the variant's <code>component-bg-hover</code> behind it on hover. That is what list rows, toolbars and dialog closes use; app.put.io's <code>IconButton</code> ships it as <code>appearance="hover"</code>, at 20 / 28 / 32px (xs / sm / md). The <b>filled</b> appearance (<code>btn-default btn-icon</code> and friends) is for an icon button standing on its own as a target.<br><br>
-      <b>A destructive icon action is never a filled red disc</b>: <code>btn-quiet btn-danger</code> paints a <code>--red-solid</code> glyph, and only a labelled <code>btn-danger</code> button fills. No shipped screen has a quiet danger button yet. Disabled quiet buttons drop to <code>--solid</code> rather than fading the whole control.
-  </div>
-
-  <div class="label">With icon <small>· icon + label · app.put.io swaps the icon for a spinner while loading</small></div>
+  <div class="label">With icon</div>
   <div class="btn-row">
     <button class="btn-primary">
       <i class="ph ph-arrow-clockwise"></i>
@@ -160,7 +115,7 @@
     <button class="btn-primary is-loading" disabled aria-busy="true">Regenerate</button>
   </div>
 
-  <div class="label">States <small>· rest · disabled · loading · press shifts 2px down in app.put.io</small></div>
+  <div class="label">States</div>
   <div class="btn-row">
     <button class="btn-primary">Save changes</button>
     <button class="btn-primary" disabled>Save changes</button>
@@ -170,9 +125,5 @@
     <button class="btn-default">Cancel</button>
   </div>
 
-  <div class="tip">
-    <b>Accessibility floor.</b> White-on-green and white-on-red sit at 3.2–3.9 contrast, an accepted <b>APCA Lc 60+ contract</b> (medium-weight uppercase labels, tagged <code>data-contrast-contract="apca"</code>), not a WCAG 4.5:1 pass. <b>Never use <code>btn-sm</code> or <code>btn-xs</code> for <code>btn-success</code>, <code>btn-danger</code>, or <code>btn-info</code>.</b> (app.put.io violates it today: the transfer row's "Go to file" and "Stop Rec", Trash's "Empty Trash", and "Revoke" / "Revoke all" are <code>sm</code>.) For tight rows use <code>btn-primary</code> (yellow on black = 14:1 AAA at any size) or <code>btn-default</code>.<br><br>
-      See the <em>Accessibility audit</em> preview.
-  </div>
 </div>
 </body></html>

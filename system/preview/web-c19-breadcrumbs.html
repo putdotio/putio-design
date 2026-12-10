@@ -1,21 +1,13 @@
 <!DOCTYPE html>
 <html lang="en" class="dark"><head>
 <script>
-  /* Theme bootstrap: runs synchronously before paint.
-     One token-driven design system. .dark on <html> = dark; no class = light.
-     Lock: <html data-theme-lock="dark"> pins the file to one mode (used for
-       fixed-mode product mockups: TV and native surfaces).
-     Standalone: 'putio-ds-theme' from localStorage (shared with the guide).
-     URL ?theme=light|dark wins for screenshots / shared links.
-     Embedded: parent broadcasts theme via postMessage (handled in _resize.js,
-       which also respects the lock). */
   (function () {
     var root = document.documentElement;
     function setDark(b) { root.classList.toggle('dark', !!b); }
     var lock = root.getAttribute('data-theme-lock');
     if (lock === 'dark')  { setDark(true);  return; }
     if (lock === 'light') { setDark(false); return; }
-    var dark = true;                                       // default
+    var dark = true;
     try {
       var saved = localStorage.getItem('putio-ds-theme');
       if (saved === 'light') dark = false;
@@ -33,27 +25,15 @@
 <link rel="stylesheet" href="https://static.put.io/fonts/berkeley-mono/variable/font.css">
 <link rel="stylesheet" href="../tokens.css">
 <link rel="stylesheet" href="../components.css">
-<link rel="stylesheet" href="./_tier.css">
 <script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
 <script src="./_resize.js" defer></script>
-<style>
-  html, body { background: var(--app-bg); color: var(--text); font-family: var(--font-sans); margin: 0; }
+<style>  html, body { background: var(--app-bg); color: var(--text); font-family: var(--font-sans); margin: 0; }
   .preview-shell { padding: 28px 32px 36px; display: flex; flex-direction: column; gap: 24px; }
-.note {max-width: 760px}
-  
-  
-
   .pad {
     padding: 16px 16px;
     background: var(--bg-secondary); border: 1px solid var(--line);
     border-radius: var(--radius-lg);
   }
-
-  /* ── Breadcrumbs ──
-     Source: Breadcrumbs
-     Single (mobile / back) variant: ← label, --text-secondary, hover → --text
-     Multiple: comma-separated path with chevron, overflow → "…" collapse after 5 items
-  */
   .crumbs {
     display: flex; align-items: center; gap: 8px;
     font-size: var(--fs-body); color: var(--text-secondary);
@@ -73,8 +53,6 @@
     font-family: var(--font-sans); font-size: var(--fs-caption);
   }
   .crumbs .more:hover { background: var(--component-bg-hover); color: var(--text); }
-
-  /* Single / mobile back variant */
   .crumb-back {
     display: inline-flex; align-items: center; gap: 8px;
     color: var(--text-secondary);
@@ -82,8 +60,6 @@
   }
   .crumb-back i { font-size: 14px; }
   .crumb-back:hover { color: var(--text); }
-
-  /* ── Sidebar nav (collapsed/expanded) ── */
   .side {
     width: 220px;
     background: var(--bg-secondary);
@@ -119,41 +95,32 @@
     font-family: var(--font-mono); font-size: var(--fs-caption); font-weight: 700;
     display: inline-grid; place-items: center;
   }
-
   .side.collapsed { width: 60px; align-items: center; }
   .side.collapsed .li { width: 44px; padding: 0; justify-content: center; }
   .side.collapsed .li span,
   .side.collapsed .li .count,
   .side.collapsed .li .badge,
   .side.collapsed .grp { display: none; }
-  /* Shipped crumbs (ui/Breadcrumbs): ancestors only, caption size, all
-     secondary links; the current folder is the page title above them. */
   .crumbs { font-size: var(--fs-ui); gap: 4px; flex-wrap: wrap; }
   .crumbs i.sep { font-size: 12px; opacity: 1; }
   .crumbs .more { all: unset; color: var(--text-secondary); cursor: pointer; }
   .crumb-back { font-size: var(--fs-ui); gap: 4px; }
   .ph-head { display: flex; flex-direction: column; gap: 4px; padding-bottom: 8px; border-bottom: 2px solid var(--yellow-solid); }
   .ph-head h3 { margin: 0; font-size: var(--fs-title); font-weight: 500; line-height: 1; color: var(--text); word-break: break-word; }
-  /* Shipped sidebar: no groups, no yellow; active = fill + 500 weight */
   .side { width: 240px; gap: 4px; padding: 16px 8px; }
   .side .li { height: auto; padding: 8px 4px 8px 8px; gap: 8px; color: var(--text); font-weight: 400; font-size: var(--fs-ui); line-height: 1.5; }
   .side .li i { color: var(--text); }
   .side .li.on { font-weight: 500; }
   .side .li.on i { color: var(--text); }
   .side .li .count { font-family: var(--font-sans); font-size: var(--fs-ui); }
-  .side .li .badge { height: auto; min-width: 0; padding: 4px 8px; background: var(--component-bg); color: var(--text); border-radius: var(--radius-sm); font-family: var(--font-sans); font-size: var(--fs-ui); font-weight: 400; line-height: 1; }
-</style></head>
+  .side .li .badge { height: auto; min-width: 0; padding: 4px 8px; background: var(--component-bg); color: var(--text); border-radius: var(--radius-sm); font-family: var(--font-sans); font-size: var(--fs-ui); font-weight: 400; line-height: 1; }</style></head>
 <body>
-<div class="tierbar t1"><span class="tno">Tier 1</span><span class="twhat"><b>Web</b> (www / app / auth). The full design system: our component library and the <b>components.css</b> recipe. This is the one tier where the recipe is the contract, native tiers take the tokens and nothing else.</span><span class="ttok">--text-secondary · --yellow-solid · --nav-item-bg-active · --radius-sm</span></div>
 <div class="preview-shell">
 
   <div class="head">
     <span class="ix">01</span>
     <span class="t">Breadcrumbs: path navigation</span>
     <span class="n">Breadcrumbs</span>
-  </div>
-  <div class="note">
-    The current folder is the page title; the crumbs under it list its ancestors from <b>Your Files</b>, all links in <code>--text-secondary</code>, hover <code>--text</code>. Five or more collapse to first, <code>...</code>, last two; click to expand. One ancestor, or a phone, shows a single back link.
   </div>
 
   <div class="pad">
@@ -191,9 +158,6 @@
     <span class="t">Sidebar: primary navigation</span>
     <span class="n">240px desktop · 180px tablet</span>
   </div>
-  <div class="note">
-    One flat list. Active item: <code>--nav-item-bg-active</code> and 500 weight, no yellow. Counts and badges right-align. Settings, billing and log out live in the account menu, not here.
-  </div>
 
   <div style="display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-start;">
     <div class="side">
@@ -207,7 +171,7 @@
     </div>
 
     <div>
-      <div class="label" style="margin-bottom: 8px;">Collapsed <span class="proposed-tag">proposed</span></div>
+      <div class="label" style="margin-bottom: 8px;">Collapsed </div>
       <div class="side collapsed">
         <div class="li on"><i class="ph-fill ph-folder-open"></i></div>
         <div class="li"><i class="ph ph-cloud-arrow-down"></i></div>

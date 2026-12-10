@@ -205,10 +205,8 @@ for (const hook of CONSUMER_HOOKS) {
 
 // Web text sizes come from a role (--fs-ui, --fs-body, --fs-caption,
 // --fs-field) or a heading step, never a literal. Icon glyphs keep px because
-// they size with control geometry, and rules scoped under .tv keep the TV grid.
-// Native and TV previews keep their platform px and are not scanned.
+// they size with control geometry.
 const WEB_PREVIEW = /^(web-|\d).*\.html$/;
-const WEB_SHARED_CSS = ["_element.css", "_frame.css", "_tier.css"];
 const LITERAL_SIZE = /font-size\s*:\s*-?[\d.]+(?:px|rem)\b|(?<![\w-])font\s*:[^;"}]*\d(?:px|rem)\b/gi;
 const ICON_CLASS = /^(ph|ph-[\w-]+|ic|ico|[\w-]*-ic|[\w-]*-ico|[\w-]*icon[\w-]*|glyph|chev[\w-]*|caret)$/i;
 
@@ -222,7 +220,7 @@ function exemptSelector(selector: string): boolean {
   const selectors = selector.replace(/::?[\w-]+(\([^)]*\))?/g, "").split(",").map((part) => part.trim()).filter(Boolean);
   return (
     selectors.length > 0 &&
-    selectors.every((part) => /\.tv(?![\w-])/.test(part) || isIconCompound(part.split(/[\s>+~]+/).at(-1) ?? ""))
+    selectors.every((part) => isIconCompound(part.split(/[\s>+~]+/).at(-1) ?? ""))
   );
 }
 
@@ -231,7 +229,6 @@ const webTypeFiles = [
   "system/design-system.html",
   "system/design-system-light.html",
   "system/index.html",
-  ...WEB_SHARED_CSS.map((name) => `system/preview/${name}`),
   ...(await readdir("system/preview")).filter((name) => WEB_PREVIEW.test(name)).map((name) => `system/preview/${name}`),
 ];
 for (const file of webTypeFiles) {

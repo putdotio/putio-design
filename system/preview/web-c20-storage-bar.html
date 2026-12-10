@@ -1,21 +1,13 @@
 <!DOCTYPE html>
 <html lang="en" class="dark"><head>
 <script>
-  /* Theme bootstrap: runs synchronously before paint.
-     One token-driven design system. .dark on <html> = dark; no class = light.
-     Lock: <html data-theme-lock="dark"> pins the file to one mode (used for
-       fixed-mode product mockups: TV and native surfaces).
-     Standalone: 'putio-ds-theme' from localStorage (shared with the guide).
-     URL ?theme=light|dark wins for screenshots / shared links.
-     Embedded: parent broadcasts theme via postMessage (handled in _resize.js,
-       which also respects the lock). */
   (function () {
     var root = document.documentElement;
     function setDark(b) { root.classList.toggle('dark', !!b); }
     var lock = root.getAttribute('data-theme-lock');
     if (lock === 'dark')  { setDark(true);  return; }
     if (lock === 'light') { setDark(false); return; }
-    var dark = true;                                       // default
+    var dark = true;
     try {
       var saved = localStorage.getItem('putio-ds-theme');
       if (saved === 'light') dark = false;
@@ -33,17 +25,10 @@
 <link rel="stylesheet" href="https://static.put.io/fonts/berkeley-mono/variable/font.css">
 <link rel="stylesheet" href="../tokens.css">
 <link rel="stylesheet" href="../components.css">
-<link rel="stylesheet" href="./_tier.css">
 <script src="./_resize.js" defer></script>
-<style>
-  html, body { background: var(--bg); font-family: var(--font-sans); }
+<style>  html, body { background: var(--bg); font-family: var(--font-sans); }
   .preview-shell { padding: 28px 32px 36px; display:flex; flex-direction:column; gap: 24px; }
-  
-  .note {max-width: 720px}
-  
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
-
-  /* ── Storage bar ── */
   .stor {
     padding: 16px; background: var(--bg-secondary); border: 1px solid var(--line); border-radius: 8px;
     display: flex; flex-direction: column; gap: 8px;
@@ -70,8 +55,6 @@
   .stor .lg { display: flex; align-items: center; gap: 8px; font-size: var(--fs-caption); color: var(--text-secondary); font-family: var(--font-mono); white-space: nowrap; }
   .stor .lg .sw { width: 8px; height: 8px; border-radius: 2px; }
   .stor .lg .num { color: var(--text); font-variant-numeric: tabular-nums; }
-
-  /* ── Compact sidebar variant (matches the audit doc) ── */
   .compact {
     width: 240px; padding: 12px; background: var(--bg-secondary); border: 1px solid var(--line); border-radius: 10px;
     display:flex; flex-direction:column; gap: 8px;
@@ -82,14 +65,10 @@
   .compact .free b { color: var(--green-text-secondary); }
   .compact .track-mini { height: 4px; background: var(--component-bg); border-radius: 999px; overflow: hidden; }
   .compact .track-mini i { display:block; height:100%; background: var(--green-solid); width: 22%; }
-
-  /* ── Approaching limit / over limit ── */
   .stor.warn .i-video { background: var(--yellow-solid); }
   .stor.warn .pct { color: var(--yellow-text-secondary); }
   .stor.over  .i-video { background: var(--red-solid); }
   .stor.over  .pct { color: var(--red-text-secondary); }
-
-  /* ── Plan upsell card ── */
   .upsell {
     padding: 16px 16px;
     background: var(--yellow-bg-secondary);
@@ -100,26 +79,21 @@
   .upsell .lead { font-size: var(--fs-ui); color: var(--text); line-height: var(--lh-normal); }
   .upsell .lead b { color: var(--yellow-text-secondary); }
   .hd .used, .hd .pct, .hd .free, .hd .title { white-space: nowrap; }
-  /* ── Shipped sidebar bar (app.put.io Aside, 180px nav) ── */
   .side { width: 164px; display: flex; flex-direction: column; gap: 8px; }
   .side .bar { height: 6px; background: var(--border); border-radius: var(--radius-sm); overflow: hidden; }
   .side .bar i { display: block; height: 100%; background: var(--yellow-solid); }
-  .side .cap { display: flex; align-items: center; justify-content: space-between; margin-right: -2px; font-size: var(--fs-caption); color: var(--text-secondary); white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .note code { font-family: var(--font-mono); color: var(--yellow-text-secondary); font-size: var(--fs-caption); }
-</style></head>
+  .side .cap { display: flex; align-items: center; justify-content: space-between; margin-right: -2px; font-size: var(--fs-caption); color: var(--text-secondary); white-space: nowrap; font-variant-numeric: tabular-nums; }</style></head>
 <body>
-<div class="tierbar t1"><span class="tno">Tier 1</span><span class="twhat"><b>Web</b> (www / app / auth). The full design system: our component library and the <b>components.css</b> recipe. This is the one tier where the recipe is the contract, native tiers take the tokens and nothing else.</span><span class="ttok">--yellow-solid · --green-solid · --solid · --component-bg-hover</span></div>
 <div class="preview-shell">
 
   <div>
     <div class="label">Storage bar · sidebar, under the nav</div>
-    <div class="note">One yellow 6px progress bar, one caption, a gear to <b>Settings › Storage</b>. Same bar in the user menu and family member rows. No percent, no warn colour.</div>
   </div>
 
   <div class="grid">
     <div style="display:flex; flex-direction:column; gap: 16px; align-items:flex-start;">
       <div>
-        <div class="label" style="margin-bottom: 8px;">Simple · used <small>· default</small></div>
+        <div class="label" style="margin-bottom: 8px;">Simple · used</div>
         <div class="side">
           <div class="bar"><i style="width: 22%"></i></div>
           <div class="cap"><span>11 TB of 50 TB used</span><button class="btn-quiet btn-icon btn-xs" aria-label="Open storage settings" title="Open storage settings"><i class="ph ph-gear"></i></button></div>
@@ -133,7 +107,7 @@
         </div>
       </div>
       <div>
-        <div class="label" style="margin-bottom: 8px;">Detailed · used <small>· GB once the plan is 1 TB+</small></div>
+        <div class="label" style="margin-bottom: 8px;">Detailed · used</div>
         <div class="side">
           <div class="bar"><i style="width: 22%"></i></div>
           <div class="cap"><span>11264 GB of 51200 GB used</span><button class="btn-quiet btn-icon btn-xs" aria-label="Open storage settings" title="Open storage settings"><i class="ph ph-gear"></i></button></div>
@@ -141,17 +115,10 @@
       </div>
     </div>
 
-    <div class="note">
-      Settings › Storage sets both:<br>
-      · <b>Disk usage display format</b>: Simple / Detailed<br>
-      · <b>Disk usage display type</b>: free or used<br><br>
-      app.put.io draws it with theme-ui <code>Progress</code> (radius 4, track <code>border</code>) and a flaticon gear, not Phosphor.
-    </div>
   </div>
 
   <div>
-    <div class="label">Type breakdown · warn · over <span class="proposed-tag">proposed</span></div>
-    <div class="note">Not in app.put.io: the bar stays yellow at any fill.</div>
+    <div class="label">Type breakdown · warn · over </div>
   </div>
 
   <div class="grid">
@@ -195,8 +162,7 @@
   </div>
 
   <div>
-    <div class="label">In-app upsell <span class="proposed-tag">proposed</span></div>
-    <div class="note">Not in app.put.io. Plan changes live in Settings › Billing.</div>
+    <div class="label">In-app upsell </div>
   </div>
 
   <div class="upsell">

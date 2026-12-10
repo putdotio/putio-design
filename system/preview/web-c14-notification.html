@@ -1,21 +1,13 @@
 <!DOCTYPE html>
 <html lang="en" class="dark"><head>
 <script>
-  /* Theme bootstrap: runs synchronously before paint.
-     One token-driven design system. .dark on <html> = dark; no class = light.
-     Lock: <html data-theme-lock="dark"> pins the file to one mode (used for
-       fixed-mode product mockups: TV and native surfaces).
-     Standalone: 'putio-ds-theme' from localStorage (shared with the guide).
-     URL ?theme=light|dark wins for screenshots / shared links.
-     Embedded: parent broadcasts theme via postMessage (handled in _resize.js,
-       which also respects the lock). */
   (function () {
     var root = document.documentElement;
     function setDark(b) { root.classList.toggle('dark', !!b); }
     var lock = root.getAttribute('data-theme-lock');
     if (lock === 'dark')  { setDark(true);  return; }
     if (lock === 'light') { setDark(false); return; }
-    var dark = true;                                       // default
+    var dark = true;
     try {
       var saved = localStorage.getItem('putio-ds-theme');
       if (saved === 'light') dark = false;
@@ -33,22 +25,11 @@
 <link rel="stylesheet" href="https://static.put.io/fonts/berkeley-mono/variable/font.css">
 <link rel="stylesheet" href="../tokens.css">
 <link rel="stylesheet" href="../components.css">
-<link rel="stylesheet" href="./_tier.css">
 <script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
 <script src="./_resize.js" defer></script>
-<style>
-  html, body { background: var(--app-bg); color: var(--text); font-family: var(--font-sans); margin: 0; }
+<style>  html, body { background: var(--app-bg); color: var(--text); font-family: var(--font-sans); margin: 0; }
   .preview-shell { padding: 28px 32px 36px; display: flex; flex-direction: column; gap: 24px; }
-.note {max-width: 760px}
-  
-  
-
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-
-  /* ── Notification base ──
-     Source: Notification
-     Surface: --component-bg + --line, tinted icon left, optional title + body + CTA + dismiss
-  */
   .toast {
     background: var(--component-bg);
     border: 1px solid var(--line);
@@ -83,9 +64,6 @@
   .toast .act {
     display: flex; gap: 8px; margin-top: 8px;
   }
-  /* Selector matches the markup: these carry .btn-primary / .btn-default with
-     no .btn, so a `.btn` rule silently misses and components.css paints them
-     at the 36px default. A toast is a compact surface, so it takes the xs box. */
   .toast .act button {
     height: 24px; padding: 0 8px;
     border: 1px solid transparent; border-radius: var(--radius);
@@ -100,11 +78,8 @@
   .toast .act .btn-primary:hover {
     background: var(--yellow-solid-hover); border-color: var(--yellow-solid-hover);
   }
-  /* Destructive overrides for danger toasts only */
   .toast.danger .act .btn-primary {
     background: var(--red-solid); border-color: var(--red-solid); color: var(--destructive-foreground);
-    /* destructive action on a danger toast: same APCA contrast contract
-       as .btn-danger (white on red-9, APCA Lc 70.9 / WCAG AA-large). */
   }
   .toast.danger .act .btn-primary:hover {
     background: var(--red-solid-hover); border-color: var(--red-solid-hover);
@@ -124,8 +99,6 @@
     font-size: var(--fs-ui);
   }
   .toast .close:hover { background: var(--component-bg-hover); color: var(--text); }
-
-  /* ── Toast stack, bottom-right overlay ── */
   .stage {
     background: var(--bg-secondary);
     border: 1px solid var(--line);
@@ -148,8 +121,6 @@
     background-repeat: repeat-y;
     opacity: 0.45;
   }
-
-  /* ── Inline banner, top of view ── */
   .banner {
     background: var(--yellow-component-bg);
     border: 1px solid var(--yellow-border);
@@ -166,8 +137,6 @@
   .banner .text b { color: var(--text); font-weight: 500; }
   .banner.error .text b { color: var(--red-text); }
   .banner a { color: inherit; font-weight: 500; text-decoration: underline; }
-
-  /* ── Dot / badge ── */
   .dot-row { display: flex; gap: 32px; align-items: center; padding: 16px 16px; background: var(--bg-secondary); border: 1px solid var(--line); border-radius: var(--radius-lg); }
   .dot-host {
     position: relative; width: 32px; height: 32px;
@@ -191,12 +160,10 @@
     border: 2px solid var(--app-bg);
   }
   .dot-host .badge.yellow { background: var(--yellow-solid); color: var(--primary-foreground); }
-  /* sm action in the toast's own variant (Button size sm, 28px) */
   .toast .act button { height: 28px; padding: 0 16px; font-size: var(--fs-ui); border-radius: var(--radius-sm); letter-spacing: 0.6px; }
   .toast.success .act .btn-primary { background: var(--green-solid); border-color: var(--green-solid); color: var(--success-foreground); }
   .toast.success .act .btn-primary:hover { background: var(--green-solid-hover); border-color: var(--green-solid-hover); }
   .stage .center { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); width: 400px; max-width: 90%; }
-  /* Shipped badges (ui/Notification/NotificationBadge) */
   .nav-demo { display: flex; flex-direction: column; gap: 4px; width: 220px; }
   .nav-demo .it { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 8px 0 12px; border-radius: var(--radius-sm); font-size: var(--fs-ui); color: var(--text); }
   .nav-demo .it i { font-size: 16px; color: var(--text-secondary); }
@@ -205,19 +172,14 @@
   .nb.sm { padding: 2px 4px; font-size: var(--fs-caption); }
   .nb.primary { background: var(--yellow-solid); color: var(--primary-foreground); }
   .avatar-dot { position: relative; width: 32px; height: 32px; border-radius: 50%; background: var(--component-bg); display: grid; place-items: center; color: var(--text-secondary); }
-  .avatar-dot .d { position: absolute; top: -2px; right: -2px; width: 8px; height: 8px; border-radius: 50%; background: var(--yellow-solid); }
-</style></head>
+  .avatar-dot .d { position: absolute; top: -2px; right: -2px; width: 8px; height: 8px; border-radius: 50%; background: var(--yellow-solid); }</style></head>
 <body>
-<div class="tierbar t1"><span class="tno">Tier 1</span><span class="twhat"><b>Web</b> (www / app / auth). The full design system: our component library and the <b>components.css</b> recipe. This is the one tier where the recipe is the contract, native tiers take the tokens and nothing else.</span><span class="ttok">--component-bg · --line · --yellow-solid · --red-solid</span></div>
 <div class="preview-shell">
 
   <div class="head">
     <span class="ix">01</span>
     <span class="t">Toast: the Notification chrome</span>
     <span class="n">info · success · warning · danger</span>
-  </div>
-  <div class="note">
-    A toast is the Alert's Notification, fixed to the screen: <code>--component-bg</code> on <code>--line</code>, radius 4, only the icon tinted. Always dismissible. One optional action, an <code>sm</code> button in the toast's own variant; it also dismisses. Info is the default type.
   </div>
 
   <div class="grid">
@@ -261,7 +223,6 @@
     <span class="ix">02</span>
     <span class="t">Placement: one toast, bottom center</span>
   </div>
-  <div class="note">One toast at a time; a new one replaces it. 16px from the bottom, 400px wide (90% on phones), 3s by default, 5s for multi-transfer results. In fullscreen video it renders inside the player.</div>
   <div class="stage">
     <div class="ghost-page"></div>
     <div class="center">
@@ -276,9 +237,7 @@
   <div class="head" style="margin-top: 8px;">
     <span class="ix">03</span>
     <span class="t">Inline banner: top of view</span>
-    <span class="proposed-tag">proposed</span>
   </div>
-  <div class="note">app.put.io puts page-level state in an Alert (see Alert). This tinted banner, with a 3px accent edge, is not built.</div>
 
   <div class="banner">
     <i class="ph-bold ph-warning"></i>
@@ -288,9 +247,6 @@
   <div class="head" style="margin-top: 8px;">
     <span class="ix">04</span>
     <span class="t">Badge &amp; dot</span>
-  </div>
-  <div class="note">
-    Nav badges sit inline after the label: <code>--component-bg</code>, radius 4, a count or a word. List rows use the small yellow badge. The avatar dot flags an account-menu item.
   </div>
 
   <div class="dot-row">
@@ -302,7 +258,6 @@
     <span class="nb sm primary">3</span>
     <div class="avatar-dot"><i class="ph ph-user"></i><span class="d"></span></div>
   </div>
-  <div class="note">app.put.io: the avatar dot's color is misspelled (<code>yellow-wolid</code>), so it ships without a fill. Drawn here as intended.</div>
 
 </div>
 </body></html>

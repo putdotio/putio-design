@@ -1,21 +1,13 @@
 <!DOCTYPE html>
 <html lang="en" class="dark"><head>
 <script>
-  /* Theme bootstrap: runs synchronously before paint.
-     One token-driven design system. .dark on <html> = dark; no class = light.
-     Lock: <html data-theme-lock="dark"> pins the file to one mode (used for
-       fixed-mode product mockups: TV and native surfaces).
-     Standalone: 'putio-ds-theme' from localStorage (shared with the guide).
-     URL ?theme=light|dark wins for screenshots / shared links.
-     Embedded: parent broadcasts theme via postMessage (handled in _resize.js,
-       which also respects the lock). */
   (function () {
     var root = document.documentElement;
     function setDark(b) { root.classList.toggle('dark', !!b); }
     var lock = root.getAttribute('data-theme-lock');
     if (lock === 'dark')  { setDark(true);  return; }
     if (lock === 'light') { setDark(false); return; }
-    var dark = true;                                       // default
+    var dark = true;
     try {
       var saved = localStorage.getItem('putio-ds-theme');
       if (saved === 'light') dark = false;
@@ -33,32 +25,20 @@
 <link rel="stylesheet" href="https://static.put.io/fonts/berkeley-mono/variable/font.css">
 <link rel="stylesheet" href="../tokens.css">
 <link rel="stylesheet" href="../components.css">
-<link rel="stylesheet" href="./_tier.css">
 <script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
 <script src="./_resize.js" defer></script>
-<style>
-  html, body { margin: 0; background: var(--app-bg); color: var(--text); font-family: var(--font-sans); }
-
+<style>  html, body { margin: 0; background: var(--app-bg); color: var(--text); font-family: var(--font-sans); }
   .surface {
-    /* tokens come from ../tokens.css via :root + html.dark */
 padding: 28px 32px 36px;
     display: flex; flex-direction: column; gap: 24px;
   }
-
-  /* Section header */
-/* Grid + group primitives: match inputs.html */
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
   .grid.c-3 { grid-template-columns: 1fr 1fr 1fr; }
   .group { display: flex; flex-direction: column; gap: 8px; }
   .group.full { grid-column: 1 / -1; }
   .label {display: flex; align-items: center; gap: 8px}
-  
-  
   .hint { font-size: var(--fs-caption); color: var(--text-secondary); line-height: 1.5; display: flex; align-items: center; gap: 8px; }
   .hint i { font-size: 12px; }
-
-  /* .field primitive lives in components.css, token-driven
-     (--field-* tokens, filled, --solid-hover focus ring). Don't redeclare. */
   .field-wrap { position: relative; }
   .field-wrap > i.lead {
     position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
@@ -69,8 +49,6 @@ padding: 28px 32px 36px;
     position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
     font-size: 14px; color: var(--text-secondary); pointer-events: none;
   }
-
-  /* ─── Number stepper ─────────────────────────────────────── */
   .stepper {
     display: inline-flex; align-items: center;
     width: 100%;
@@ -98,16 +76,10 @@ padding: 28px 32px 36px;
     padding-right: 12px; color: var(--text-secondary);
     font-size: var(--fs-caption);
   }
-
-  /* ─── Slider / range ─────────────────────────────────────── */
   .slider-row {
     display: flex; align-items: center; gap: 16px;
     padding: 4px 0;
   }
-  /* Reads the slider tokens: do not hand-roll a second slider treatment.
-     The one sanctioned divergence is the web player scrubber, which sits on
-     video and overrides the track colours with fixed on-video whites; see
-     the Player card. Its geometry still comes from these tokens. */
   .slider {
     flex: 1;
     height: var(--slider-track-height); border-radius: 999px;
@@ -141,8 +113,6 @@ padding: 28px 32px 36px;
     color: var(--text-secondary);
     margin-top: 4px;
   }
-
-  /* ─── Date / date-range ──────────────────────────────────── */
   .date-range {
     display: grid; grid-template-columns: 1fr auto 1fr;
     gap: 8px; align-items: center;
@@ -194,8 +164,6 @@ padding: 28px 32px 36px;
   .date-pop .day.start { background: var(--yellow-solid); color: var(--primary-foreground); font-weight: 500; border-top-right-radius: 0; border-bottom-right-radius: 0; }
   .date-pop .day.end { background: var(--yellow-solid); color: var(--primary-foreground); font-weight: 500; border-top-left-radius: 0; border-bottom-left-radius: 0; }
   .date-pop .day.today { box-shadow: inset 0 0 0 1px var(--border-hover); }
-
-  /* ─── Tag / chips input ─────────────────────────────────── */
   .tag-input {
     min-height: 36px;
     padding: 4px 8px;
@@ -238,8 +206,6 @@ padding: 28px 32px 36px;
     font-family: var(--font-sans);
   }
   .tag-input input::placeholder { color: var(--text-secondary); }
-
-  /* ─── Autocomplete results ──────────────────────────────── */
   .ac {
     border: 1px solid var(--border-hover);
     border-radius: var(--radius);
@@ -291,8 +257,6 @@ padding: 28px 32px 36px;
     border: 1px solid var(--line);
     margin-right: 4px;
   }
-
-  /* ─── File upload (inline) ──────────────────────────────── */
   .file-row {
     display: grid; grid-template-columns: 56px 1fr auto; gap: 16px; align-items: center;
     padding: 12px; border: 1px solid var(--border); border-radius: var(--radius);
@@ -326,8 +290,6 @@ padding: 28px 32px 36px;
   .btn-secondary.danger { color: var(--red-text-secondary); }
   .btn-secondary.danger:hover { background: var(--red-bg-secondary); border-color: var(--red-border); }
   .btn-secondary i { font-size: 13px; }
-
-  /* ─── Character counter ─────────────────────────────────── */
   .count-row {
     display: flex; justify-content: space-between; align-items: center;
     font-size: var(--fs-caption);
@@ -336,14 +298,10 @@ padding: 28px 32px 36px;
   .count-row .c { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
   .count-row .c.warn { color: var(--yellow-text-secondary); }
   .count-row .c.over { color: var(--red-text-secondary); }
-
-  /* ─── Validation states ─────────────────────────────────── */
-  /* Error groups use the recipe: aria-invalid on the field, .form-reveal for the caption. */
   .demo-toggle { margin-left: 12px; }
   .group.warn .field { border-color: var(--yellow-border); }
   .group.success .field { border-color: var(--green-border); }
   .group.success .field:focus { border-color: var(--green-border-hover); box-shadow: 0 0 0 1px var(--green-border-hover); }
-
   .msg {
     font-size: var(--fs-caption); line-height: 1.5;
     display: flex; align-items: flex-start; gap: 8px;
@@ -354,15 +312,12 @@ padding: 28px 32px 36px;
   .msg.success { color: var(--green-text-secondary); }
   .msg.checking { color: var(--text-secondary); }
   .msg.checking i { animation: spin 1s linear infinite; }
-
-  /* ─── Validation summary card ───────────────────────────── */
   .summary {
     border: 1px solid var(--red-border); border-radius: var(--radius);
     background: var(--red-bg-secondary);
     padding: 16px 16px;
     display: flex; gap: 12px;
   }
-  /* The icon takes the title's line box, so a one-line message adds no space under it. */
   .summary > i {
     color: var(--red-text-secondary); font-size: 20px; flex-shrink: 0;
     display: flex; align-items: center; height: calc(var(--fs-ui) * var(--lh-normal));
@@ -374,8 +329,6 @@ padding: 28px 32px 36px;
   .summary li { font-size: var(--fs-caption); color: var(--red-text-secondary); display: flex; align-items: baseline; gap: 8px; }
   .summary li::before { content: "·"; font-weight: 700; }
   .summary li a { color: var(--text); text-decoration: underline; text-underline-offset: 2px; }
-
-  /* ─── Footer note ─────────────────────────────────────── */
   .specs-link {
     font-family: var(--font-mono); font-size: var(--fs-caption);
     color: var(--text-secondary);
@@ -387,20 +340,15 @@ padding: 28px 32px 36px;
   .specs-link code {
     font-family: var(--font-mono); font-size: var(--fs-caption);
     color: var(--yellow-text-secondary);
-  }
-</style></head>
+  }</style></head>
 <body>
-<div class="tierbar t1"><span class="tno">Tier 1</span><span class="twhat"><b>Web</b> (www / app / auth). The full design system: our component library and the <b>components.css</b> recipe. This is the one tier where the recipe is the contract, native tiers take the tokens and nothing else.</span><span class="ttok">--yellow-solid · --red-text-secondary · --component-bg-hover · --border-hover</span></div>
 
-<!-- ============================================================
-     A · EXTENDED FIELD TYPES
-     ============================================================ -->
 <div class="surface">
 
   <div class="head">
     <span class="ix">B · 02</span>
-    <span class="t">Validation: error ships · warning · success · async are proposed</span>
-    <span class="n">color + icon + message · never color alone<button class="btn-default btn-sm demo-toggle" type="button" data-demo-toggle-errors>Toggle errors</button></span>
+    <span class="t">Validation</span>
+    <span class="n">color + icon + message<button class="btn-default btn-sm demo-toggle" type="button" data-demo-toggle-errors>Toggle errors</button></span>
   </div>
 
   <div class="grid c-3">
@@ -423,33 +371,27 @@ padding: 28px 32px 36px;
       <div class="form-reveal" data-state="open"><div><p class="form-callout inline" data-state="error" id="v-rss-err" role="alert">This field is required.</p></div></div>
     </div>
     <div class="group warn">
-      <span class="label">Default download folder <span class="proposed-tag">proposed</span></span>
+      <span class="label">Default download folder </span>
       <input class="field" value="/Unsorted" aria-label="Default download folder" />
       <span class="msg warn"><i class="ph-fill ph-warning"></i>About to leave you with <strong style="color:var(--text);">0.4 GB</strong> free. Consider clearing Trash first.</span>
     </div>
     <div class="group success">
-      <span class="label">Paste links <span class="proposed-tag">proposed</span></span>
+      <span class="label">Paste links </span>
       <input class="field" value="magnet:?xt=urn:btih:…" aria-label="Paste links" />
       <span class="msg success"><i class="ph-fill ph-check-circle"></i>Parsed, <strong style="color:var(--text);">ubuntu-24.04.1-desktop-amd64.iso</strong> · 1 file.</span>
     </div>
     <div class="group">
-      <span class="label">Username <span class="proposed-tag">proposed</span></span>
+      <span class="label">Username </span>
       <input class="field" value="kai" aria-label="Username" />
       <span class="msg checking"><i class="ph ph-circle-notch"></i>Checking availability…</span>
     </div>
   </div>
 
-  <!-- Submit error -->
   <div class="summary">
     <i class="ph-fill ph-warning-circle"></i>
     <div class="body">
       <div class="ttl">Your current password doesn't match the one in our records</div>
     </div>
-  </div>
-
-  <div class="specs-link">
-    <b>Shipped.</b> A field error is a red border plus a red caption under the field, no icon; the description sits between label and field. Both ease in over <code>--dur-reveal</code>: the caption through <code>.form-reveal</code>, the border with it. app.put.io shows them at once: drift. A submit error is one danger notification above the form. Validators: required, length between, exact length, username format.
-    <b>Proposed.</b> Warning, parse success, async checking and character counters; every state pairs <em>color · icon · sentence</em>.
   </div>
 
 </div>

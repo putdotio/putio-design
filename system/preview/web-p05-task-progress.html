@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" class="dark"><head>
 <script>
-  /* Theme bootstrap: applies html.dark before paint; contract in system/README.md#theme-system. */
   (function () {
     var root = document.documentElement;
     function setDark(b) { root.classList.toggle('dark', !!b); }
@@ -26,20 +25,10 @@
 <link rel="stylesheet" href="https://static.put.io/fonts/berkeley-mono/variable/font.css">
 <link rel="stylesheet" href="../tokens.css">
 <link rel="stylesheet" href="../components.css">
-<link rel="stylesheet" href="./_tier.css">
 <script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
 <script src="./_resize.js" defer></script>
-<style>
-  html, body { background: var(--app-bg); color: var(--text); font-family: var(--font-sans); margin: 0; }
+<style>  html, body { background: var(--app-bg); color: var(--text); font-family: var(--font-sans); margin: 0; }
   .preview-shell { padding: 28px 32px 36px; display: flex; flex-direction: column; gap: 24px; }
-  .note {max-width: 760px}
-  
-  
-
-  /* ── Task list ──
-     Zip creation, remote upload, bulk move, anything the server does
-     while the user waits. Distinct from transfers (those have their own
-     component); tasks are ephemeral and dismiss on completion. */
   .tasks { display: flex; flex-direction: column; max-width: 640px; border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; }
   .task {
     display: grid;
@@ -52,9 +41,6 @@
     background: var(--bg-secondary);
   }
   .task + .task { border-top: 1px solid var(--line); }
-  /* Bare glyph, no chip. A filled rounded square invents a container the
-     system has nowhere else; the file row sets the precedent of a plain glyph
-     in a fixed column. State reads from glyph colour and the sub line. */
   .task .t-ico {
     grid-row: span 2;
     width: 20px; line-height: 20px;
@@ -66,8 +52,6 @@
     line-height: 20px;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  /* Every state carries a second line. Without it the terminal rows collapse
-     to one line and the list loses its rhythm. */
   .task .t-sub {
     grid-column: 2; font-size: var(--fs-caption); line-height: 16px;
     color: var(--text-secondary); margin-top: 2px;
@@ -86,15 +70,12 @@
     overflow: hidden; position: relative; margin-top: 4px;
   }
   .task .t-bar .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: var(--radius-pill); background: var(--yellow-solid); }
-
   .task[data-state="pending"] .t-bar .fill { width: 0; }
   .task[data-state="completed"] .t-ico { color: var(--green-text-secondary); }
   .task[data-state="completed"] .t-bar { display: none; }
   .task[data-state="failed"] .t-ico { color: var(--red-text-secondary); }
   .task[data-state="failed"] .t-bar .fill { background: var(--red-solid); }
   .task[data-state="failed"] .t-err { grid-column: 2; font-size: var(--fs-caption); line-height: 16px; color: var(--red-text-secondary); margin-top: 2px; }
-
-  /* Indeterminate: width unknown (server-side scan, queue position) */
   .task[data-state="loading"] .t-bar .fill { width: 30%; }
   @media (prefers-reduced-motion: no-preference) {
     .task[data-state="loading"] .t-bar .fill { animation: task-slide 1.4s var(--ease-in-out) infinite; }
@@ -103,14 +84,11 @@
     0%   { left: -30%; }
     100% { left: 100%; }
   }
-
-  /* ── Progress primitives ── */
   .prim-grid { display: grid; grid-template-columns: 140px 1fr; gap: 16px 20px; align-items: center; max-width: 640px; }
   .prim-grid .lab { font-family: var(--font-mono); font-size: var(--fs-caption); color: var(--text-secondary); letter-spacing: 0.04em; }
   .pbar { position: relative; border-radius: var(--radius-pill); background: var(--component-bg-active); overflow: hidden; }
   .pbar .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: var(--radius-pill); background: var(--yellow-solid); }
   .pbar.h2 { height: 2px; } .pbar.h4 { height: 4px; } .pbar.h8 { height: 8px; }
-
   .spinner { border-radius: 50%; border-style: solid; border-color: var(--component-bg-active); border-top-color: var(--yellow-solid); display: inline-block; }
   .spinner.s16 { width: 16px; height: 16px; border-width: 2px; }
   .spinner.s20 { width: 20px; height: 20px; border-width: 2px; }
@@ -119,9 +97,6 @@
     .spinner { animation: task-spin 0.8s linear infinite; }
   }
   @keyframes task-spin { to { transform: rotate(360deg); } }
-
-  .note code, .kv code { font-family: var(--font-mono); }
-  /* Shipped task dock (app.put.io tasks/ + components/task) */
   .dock { width: 300px; display: flex; flex-direction: column; gap: 20px; }
   .tcard { position: relative; padding: 12px 16px; border-radius: var(--radius-sm); background: var(--lo-contrast); border: 1px solid var(--line); }
   .tcard .tt { display: flex; align-items: center; gap: 8px; padding-right: 20px; font-size: var(--fs-ui); font-weight: 500; line-height: 1.2; word-break: break-word; }
@@ -150,24 +125,14 @@
   .dock-foot { text-align: right; font-size: var(--fs-caption); margin-top: -12px; }
   .dock-foot a { color: var(--text-secondary); }
   .pbar.shipped { height: 6px; border-radius: var(--radius-sm); background: var(--border); }
-  .pbar.shipped .fill { border-radius: 0; }
-</style></head>
+  .pbar.shipped .fill { border-radius: 0; }</style></head>
 <body>
-<div class="tierbar t1"><span class="tno">Tier 1</span><span class="twhat"><b>Web</b> (www / app / auth). The full design system: our component library and the <b>components.css</b> recipe. This is the one tier where the recipe is the contract, native tiers take the tokens and nothing else.</span><span class="ttok">--radius-pill · --component-bg-active · --yellow-solid · --red-text-secondary</span></div>
 <div class="preview-shell">
 
   <div class="head">
     <span class="ix">01</span>
     <span class="t">Task dock</span>
     <span class="n">Tasks</span>
-  </div>
-  <div class="note">Jobs the user waits on: zip, download links, extract, copy to your disk, uploads. Each is a 300px card stacked in a dock fixed bottom-right. A spinner leads the title while it runs; the title turns green when done, red on error. The x cancels or dismisses.</div>
-  <div class="kv">
-    <div class="r"><span class="k">running</span><span class="v">16px spinner in text colour, no bar: the server sends no percent</span></div>
-    <div class="r"><span class="k">uploads</span><span class="v">one card, a row per file, a 20px green donut per row; hover swaps in Pause</span></div>
-    <div class="r"><span class="k">completed</span><span class="v">title green; zip and download links become a link with copy</span></div>
-    <div class="r"><span class="k">failed</span><span class="v">title red, reason in the message; failed uploads get Retry</span></div>
-    <div class="r"><span class="k">footer</span><span class="v">"Clear completed" once anything is done</span></div>
   </div>
 
   <div class="dock">
@@ -206,12 +171,6 @@
     <span class="ix">02</span>
     <span class="t">Progress primitives</span>
   </div>
-  <div class="kv">
-    <div class="r"><span class="k">bar</span><span class="v">6px <code>--yellow-solid</code> on <code>--border</code>, radius 4: the storage bar</span></div>
-    <div class="r"><span class="k">row fill</span><span class="v">transfers fill their row background, see Transfer states</span></div>
-    <div class="r"><span class="k">donut</span><span class="v">20px, <code>--green-solid</code>; <code>--solid</code> while paused</span></div>
-    <div class="r"><span class="k">spinner</span><span class="v">theme-ui spinner: 16px in tasks, 32px page loading</span></div>
-  </div>
 
   <div class="prim-grid">
     <span class="lab">6px bar</span>
@@ -224,8 +183,6 @@
       <span class="spin s32" role="status" aria-label="Loading"></span>
     </span>
   </div>
-
-  <div class="note">2px and 8px bars, a sliding indeterminate bar, and a yellow spinner arc <span class="proposed-tag">proposed</span>: not in app.put.io. Its icons come from the flaticon font.</div>
 
 </div>
 </body></html>

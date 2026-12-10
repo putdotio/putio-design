@@ -1,21 +1,13 @@
 <!DOCTYPE html>
 <html lang="en" class="dark"><head>
 <script>
-  /* Theme bootstrap: runs synchronously before paint.
-     One token-driven design system. .dark on <html> = dark; no class = light.
-     Lock: <html data-theme-lock="dark"> pins the file to one mode (used for
-       fixed-mode product mockups: TV and native surfaces).
-     Standalone: 'putio-ds-theme' from localStorage (shared with the guide).
-     URL ?theme=light|dark wins for screenshots / shared links.
-     Embedded: parent broadcasts theme via postMessage (handled in _resize.js,
-       which also respects the lock). */
   (function () {
     var root = document.documentElement;
     function setDark(b) { root.classList.toggle('dark', !!b); }
     var lock = root.getAttribute('data-theme-lock');
     if (lock === 'dark')  { setDark(true);  return; }
     if (lock === 'light') { setDark(false); return; }
-    var dark = true;                                       // default
+    var dark = true;
     try {
       var saved = localStorage.getItem('putio-ds-theme');
       if (saved === 'light') dark = false;
@@ -33,18 +25,14 @@
 <link rel="stylesheet" href="https://static.put.io/fonts/berkeley-mono/variable/font.css">
 <link rel="stylesheet" href="../tokens.css">
 <link rel="stylesheet" href="../components.css">
-<link rel="stylesheet" href="./_tier.css">
 <script src="./_resize.js" defer></script>
-<style>
-  html, body { background: var(--app-bg); color: var(--text); font-family: var(--font-sans); margin: 0; }
+<style>  html, body { background: var(--app-bg); color: var(--text); font-family: var(--font-sans); margin: 0; }
   .preview-shell { padding: 28px 32px 36px; display: flex; flex-direction: column; gap: 24px; }
-
   .head { display: flex; flex-direction: column; gap: 8px; max-width: 88ch; }
   .head h1 { font-size: var(--fs-title); font-weight: 700; letter-spacing: -.02em; margin: 0; }
   .head .sub { font-size: var(--fs-ui); color: var(--text-secondary); line-height: 1.55; }
   .head .sub b { color: var(--text); font-weight: 500; }
   .head .sub code { font-family: var(--font-mono); color: var(--yellow-text-secondary); font-size: var(--fs-caption); }
-
   .sec { display: flex; flex-direction: column; gap: 16px; }
   .sec-hd {
     display: grid; grid-template-columns: 44px 1fr auto; gap: 16px;
@@ -64,7 +52,6 @@
     font-size: var(--fs-caption);
     color: var(--text-secondary);
   }
-
   .row { display: flex; gap: 32px; flex-wrap: wrap; }
   .cell { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
   .cap {
@@ -76,42 +63,24 @@
   .dark .cap.night { color: #c9cbd6; }
   .name { font-size: var(--fs-ui); font-weight: 500; color: var(--text); }
   .hex { font-family: var(--font-mono); font-size: var(--fs-caption); color: var(--text-secondary); }
-
-  /* ============ 01 · Squircle ============ */
   .ico-squircle {
     width: 160px; height: 160px;
     border-radius: 36px;
     overflow: hidden;
     box-shadow: 0 8px 24px rgba(0,0,0,0.30), 0 1px 2px rgba(0,0,0,0.4);
   }
-  /* Prod and dev masters are pure pixel art: nearest-neighbour keeps their edges crisp.
-     The nightly master is not: its stars are 1.4–3.4px anti-aliased dots and the crescent
-     is smooth, so nearest-neighbour at this 6.4× downscale drops most of the sky. */
   .ico-squircle img { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
   .ico-squircle img[src*="nightly"] { image-rendering: auto; }
-
-  /* ============ Shared TV chrome surfaces ============
-     Prod uses brand charcoal #333 (channelArt.production.posterBackground).
-     Dev uses the blueprint blue + grid, same identity as the squircle dev icon —
-     and approximates the dev-accent wordmark with flat white via brightness(0) invert(1). */
   .chrome {
     border-radius: 10px;
     overflow: hidden;
     box-shadow: 0 8px 24px rgba(0,0,0,0.30), 0 1px 2px rgba(0,0,0,0.4);
     display: flex; align-items: center; justify-content: center;
-    background: hsl(0, 0%, 20%);  /* channelArt.production.posterBackground */
+    background: hsl(0, 0%, 20%);
   }
-  /* Nightly/staging surface: true black and a scattered star field.
-     Unlike dev, the wordmark is NOT pushed to white, nightly keeps the retro
-     logo intact, yellow drop-shadow and all, because the surface already
-     carries the flavor. */
-  /* Channel-art tokens are mode "tv" graph data (not emitted into the web
-     tokens.css), so the card pins the value locally.
-     Graph: context.tv.channelArt.nightly.background. */
   :root { --tv-channel-art-nightly-bg: hsl(0, 0%, 2%); }
   .chrome.night, .ico-splash.night {
     background-color: var(--tv-channel-art-nightly-bg);
-    /* Two offset layers of the tile double the star density at the same star size. */
     background-image: url(../assets/nightly-starfield.png), url(../assets/nightly-starfield.png);
     background-repeat: repeat;
     background-size: 150px 150px;
@@ -119,7 +88,6 @@
     position: relative;
   }
   .chrome.night .wm, .ico-splash.night .wm { position: relative; z-index: 2; }
-
   .chrome.dev {
     background: hsl(212, 80%, 50%);
     background-image:
@@ -128,34 +96,22 @@
     background-size: 24px 24px;
   }
   .chrome.dev .wm {
-    /* dev chrome uses a monochrome WHITE wordmark: the mark is never
-       recolored to another hue (no hue-rotate on the brand mark). */
     filter: brightness(0) invert(1);
   }
   .chrome .wm { display: block; }
-
-  /* === 02 · Android TV banner, 320×180 (16:9) === */
   .ico-banner { width: 320px; height: 180px; }
   .ico-banner .wm { width: 220px; height: auto; }
-
-  /* === 03 · Roku channel poster, 4:3 (540×405 FHD), centered wordmark === */
   .ico-roku-poster { width: 240px; height: 180px; border-radius: 12px; }
   .ico-roku-poster .wm { width: 170px; height: auto; }
-
-  /* === 04 · Apple TV top shelf, 1920×720 (2.66:1), wordmark hero === */
   .ico-topshelf { width: 340px; height: 128px; border-radius: 10px; }
   .ico-topshelf .wm { width: 215px; height: auto; }
-
-  /* === 05 · Splash ===
-     Wordmark centered on context.tv.channelArt.production.splashBackground.
-     Phone aspect: 9:19.5. */
   .ico-splash {
     width: 144px; height: 256px;
     border-radius: 14px;
     overflow: hidden;
     box-shadow: 0 8px 24px rgba(0,0,0,0.4);
     display: flex; align-items: center; justify-content: center;
-    background: hsl(0, 0%, 8.5%);  /* channelArt.production.splashBackground */
+    background: hsl(0, 0%, 8.5%);
   }
   .ico-splash.dev {
     background: hsl(212, 80%, 50%);
@@ -166,36 +122,13 @@
   }
   .ico-splash.dev .wm { filter: brightness(0) invert(1); }
   .ico-splash .wm { width: 96px; height: auto; display: block; }
-
-  /* Monochrome: one ink on a neutral surface, as a tinting platform draws it. */
   .chrome.mono, .ico-squircle.mono, .ico-splash.mono { background: var(--bg-secondary); }
   .mono img { filter: brightness(0); }
-  /* The SVG is the full 108dp adaptive canvas; launchers show its 72dp centre. */
   .ico-squircle.mono img { width: 150%; height: 150%; margin: -25%; }
   .dark .mono img { filter: brightness(0) invert(1); }
-
-  /* Specs */
-  .specs {
-    background: var(--bg-secondary);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-lg);
-    overflow: hidden;
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-  }
-  .specs .cell-s { padding: 12px 16px; border-left: 1px solid var(--line); }
-  .specs .cell-s:first-child { border-left: 0; }
-  .specs .k { font-size: var(--fs-caption); font-weight: 500; color: var(--yellow-text-secondary); margin-bottom: 4px; }
-  .specs .v { font-family: var(--font-mono); font-size: var(--fs-caption); color: var(--text); }
-  .specs .d { font-size: var(--fs-caption); color: var(--text-secondary); margin-top: 4px; line-height: 1.5; }
-
-  .note {max-width: 68ch}
-  
-  
 </style>
 </head>
 <body>
-<div class="tierbar t0"><span class="tno">Tier 0</span><span class="twhat">Foundations · the <b>@putdotio/design</b> token graph. Binds all four tiers, values only, never a component recipe.</span><span class="ttok">--tv-channel-art-nightly-bg · --radius-lg · --text-secondary · --text</span></div>
 
 <div class="preview-shell">
 
@@ -204,23 +137,8 @@
     <div class="sub">
       One mark, five formats, five flavors. The mark is never hue-shifted.
     </div>
-    <div class="kv">
-      <div class="r"><span class="k">Squircle</span><span class="v">iOS, macOS, Android, web</span></div>
-      <div class="r"><span class="k">Banner 16:9</span><span class="v">Android TV</span></div>
-      <div class="r"><span class="k">Poster</span><span class="v">Roku channel, 4:3</span></div>
-      <div class="r"><span class="k">Top shelf</span><span class="v">Apple TV, wide hero</span></div>
-      <div class="r"><span class="k">Splash</span><span class="v">centered wordmark on #161616</span></div>
-    </div>
-    <div class="kv">
-      <div class="r"><span class="k">Production</span><span class="v">charcoal surface, brand mark</span></div>
-      <div class="r"><span class="k">Nightly</span><span class="v">true black, star field. Nightly and staging builds; TestFlight and Play internal use production</span></div>
-      <div class="r"><span class="k">Dev</span><span class="v">blueprint blue + grid, white glyphs, yellow takes the dev accent</span></div>
-      <div class="r"><span class="k">Lab</span><span class="v">near-black green, green accent. Roku only</span></div>
-      <div class="r"><span class="k">Monochrome</span><span class="v">one ink, tinted by the platform</span></div>
-    </div>
   </div>
 
-  <!-- 01 · Squircle -->
   <div class="sec">
     <div class="sec-hd">
       <span class="ix">01</span>
@@ -255,7 +173,6 @@
     </div>
   </div>
 
-  <!-- 02 · Android TV banner -->
   <div class="sec">
     <div class="sec-hd">
       <span class="ix">02</span>
@@ -298,7 +215,6 @@
     </div>
   </div>
 
-  <!-- 03 · Roku channel poster -->
   <div class="sec">
     <div class="sec-hd">
       <span class="ix">03</span>
@@ -339,12 +255,8 @@
         <div class="hex">one ink</div>
       </div>
     </div>
-    <div class="note">
-      Wordmark only, centred. No mark above it. Android TV and Apple TV match.
-    </div>
   </div>
 
-  <!-- 04 · Apple TV top shelf -->
   <div class="sec">
     <div class="sec-hd">
       <span class="ix">04</span>
@@ -387,7 +299,6 @@
     </div>
   </div>
 
-  <!-- 05 · Splash (the iOS app) -->
   <div class="sec">
     <div class="sec-hd">
       <span class="ix">05</span>
@@ -428,53 +339,6 @@
         <div class="hex">one ink</div>
       </div>
     </div>
-    <div class="note">
-      Splash uses <code>channelArt.production.splashBackground</code> (#161616); #333 is for TV art only. No mark, no gradient. iOS ships no launch art.
-    </div>
-    <div class="note">
-      <b>Nightly never recolours the wordmark.</b> Only dev does: its yellow takes <code>channelArt.development.accent</code>, because yellow disappears on blue. The dev specimens here show it flat white.<br>
-      <b>Monochrome</b> flattens to one ink only where the platform tints it.
-    </div>
-  </div>
-
-  <!-- Specs -->
-  <div class="specs">
-    <div class="cell-s">
-      <div class="k">Master</div>
-      <div class="v">1024 × 1024</div>
-      <div class="d">app-icon-source.png</div>
-    </div>
-    <div class="cell-s">
-      <div class="k">Wordmark</div>
-      <div class="v">logo-retro-dark.svg</div>
-      <div class="d">white + #FDCE45</div>
-    </div>
-    <div class="cell-s">
-      <div class="k">Build surfaces</div>
-      <div class="v">#050505 + sky · blue + grid</div>
-      <div class="d">nightly · dev</div>
-    </div>
-    <div class="cell-s">
-      <div class="k">TV surface</div>
-      <div class="v">#333 charcoal</div>
-      <div class="d">brand charcoal</div>
-    </div>
-    <div class="cell-s">
-      <div class="k">Flavors</div>
-      <div class="v">Production · Nightly · Dev · Lab</div>
-      <div class="d">set differs per platform</div>
-    </div>
-  </div>
-
-  <div class="note">
-    <b>Roku</b>: production, dev, lab.<br>
-      <b>Android</b>: production, nightly, dev (debug), plus the monochrome mark for themed icons.<br>
-      <b>iOS</b>: dev, nightly. Only nightly has an icon.<br>
-      Flavors install side by side, so the icon tells them apart.
-  </div>
-
-  <div class="note">
-    <b>Nightly</b>: <code>nightly-starfield.png</code> tiled at 150px twice, offset 75px, on <code>channelArt.nightly.background</code>. Nothing else: no moon, saucer, animation, or glow.
   </div>
 
 </div>
