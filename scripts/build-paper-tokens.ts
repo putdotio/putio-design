@@ -2,14 +2,14 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import process from "node:process";
 
+import type { PaperToken, PaperType } from "./paper-tokens.ts";
+
 type FlatToken = {
   cssName: string;
   type: string;
   mode: "light" | "dark" | "global" | "tv";
   value: string | number;
 };
-type PaperType = "color" | "fontFamily" | "fontSize" | "fontWeight" | "letterSpacing" | "lineHeight" | "radius" | "spacing";
-type PaperToken = { type: PaperType; name: string; value: string };
 
 const root = process.cwd();
 const out = path.join(root, "paper/out");
