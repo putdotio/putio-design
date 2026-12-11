@@ -1000,6 +1000,77 @@ test.describe("design.put.io static guide", () => {
     await expect(submit).toHaveAttribute("aria-atomic", "true");
   });
 
+  test("preview cards stay free of horizontal overflow, empty sections, and known layout regressions @desktop", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    for (const pagePath of htmlPages.filter((p) => p.startsWith("/preview/"))) {
+      await page.goto(pagePath, { waitUntil: "domcontentloaded" });
+      const check = await page.evaluate(() => {
+        const overflow = document.documentElement.scrollWidth - document.documentElement.clientWidth;
+        const emptySections: string[] = [];
+        for (const sec of document.querySelectorAll(".sec")) {
+          const nonHead = [...sec.children].filter((el) => !el.classList.contains("sec-hd"));
+          if (nonHead.length === 0) emptySections.push((sec.textContent ?? "").trim());
+        }
+        for (const shell of document.querySelectorAll(".preview-shell, .surface, .wrap")) {
+          const kids = [...shell.children].filter((el) => el.tagName !== "SCRIPT" && el.tagName !== "STYLE");
+          const last = kids.at(-1);
+          if (last && (last.classList.contains("head") || last.classList.contains("section-label"))) {
+            emptySections.push((last.textContent ?? "").trim());
+          }
+        }
+        return { overflow, emptySections };
+      });
+      expect(check.overflow, `${pagePath} overflows 1280px horizontally`).toBeLessThanOrEqual(1);
+      expect(check.emptySections, `${pagePath} has empty sections or orphaned headings`).toEqual([]);
+    }
+
+    await page.goto("/preview/web-c13-alert.html", { waitUntil: "domcontentloaded" });
+    const noteDisplay = await page.locator(".note-n").first().evaluate((el) => getComputedStyle(el).display);
+    expect(noteDisplay).toBe("flex");
+
+    await page.goto("/preview/web-c08-tooltip.html", { waitUntil: "domcontentloaded" });
+    const tooltipBounds = await page.evaluate(() => {
+      const demo = document.querySelector(".demo")!.getBoundingClientRect();
+      return [...document.querySelectorAll(".tt")].map((el) => {
+        const r = el.getBoundingClientRect();
+        return { left: r.left, right: r.right, demoLeft: demo.left, demoRight: demo.right };
+      });
+    });
+    for (const b of tooltipBounds) {
+      expect(b.left).toBeGreaterThanOrEqual(b.demoLeft);
+      expect(b.right).toBeLessThanOrEqual(b.demoRight);
+    }
+
+    await page.goto("/preview/web-c10-context-menu.html", { waitUntil: "domcontentloaded" });
+    const menuOverlap = await page.evaluate(() => {
+      const menu = document.querySelector(".menu-pop")!.getBoundingClientRect();
+      const stage = document.querySelector(".stage")!.getBoundingClientRect();
+      const anat = document.querySelector(".anat")!.getBoundingClientRect();
+      return { menuBottom: menu.bottom, stageBottom: stage.bottom, anatTop: anat.top };
+    });
+    expect(menuOverlap.menuBottom).toBeLessThanOrEqual(menuOverlap.stageBottom);
+    expect(menuOverlap.menuBottom).toBeLessThanOrEqual(menuOverlap.anatTop);
+
+    await page.goto("/preview/web-p01-folder-picker.html", { waitUntil: "domcontentloaded" });
+    const switchWidth = await page.locator(".remember .sw").evaluate((el) => el.getBoundingClientRect().width);
+    expect(switchWidth).toBeGreaterThanOrEqual(27);
+
+    await page.goto("/preview/web-c01-inputs.html", { waitUntil: "domcontentloaded" });
+    const segWidths = await page.locator(".seg").evaluateAll((els) => els.map((el) => el.getBoundingClientRect().width));
+    for (const w of segWidths) expect(w).toBeLessThan(300);
+
+    await page.goto("/preview/web-c11-modal.html", { waitUntil: "domcontentloaded" });
+    const textareaFit = await page.locator(".sheet textarea").evaluate((el) => ({
+      scrollHeight: el.scrollHeight,
+      clientHeight: el.clientHeight,
+    }));
+    expect(textareaFit.scrollHeight).toBeLessThanOrEqual(textareaFit.clientHeight + 2);
+
+    await page.goto("/preview/04-type-families.html", { waitUntil: "domcontentloaded" });
+    const varFont = await page.locator(".summary td.var").first().evaluate((el) => getComputedStyle(el).fontFamily);
+    expect(varFont.toLowerCase()).toContain("mono");
+  });
+
   for (const pagePath of axePages) {
     test(`${pagePath} has no serious automated accessibility violations @desktop`, async ({ page }) => {
       test.slow();
