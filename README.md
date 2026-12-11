@@ -69,6 +69,12 @@ pnpm verify:full
 
 `pnpm dev` serves the guide. Offline, cards render in fallback fonts.
 
+## Paper screenshots
+
+Open Paper Desktop. Run `pnpm paper:check --capture FILE_ID BOARD_ID ...` once
+for approved boards. Run `pnpm paper:check` after edits. Keep the JPEGs in
+`paper/out/baselines/` private. Move a baseline out before replacing it.
+
 ## License
 
 [MIT](LICENSE)

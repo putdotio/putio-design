@@ -5,8 +5,8 @@ import { parseArgs } from "node:util";
 
 import { planSync, type LiveToken, type PaperToken, type SyncPlan } from "./paper-tokens.ts";
 
-type Json = Record<string, unknown>;
-type ToolResult = { content: Array<{ type: string; text?: string }>; isError?: boolean };
+import { connectPaper, isObject, tool, type Json } from "./paper-client.ts";
+
 type Resource = { id: string; name: string; type: string; parentId?: string; archived?: boolean };
 type TokenResult = { name: string; result?: string; error?: string };
 
@@ -17,44 +17,6 @@ const { values: args } = parseArgs({
     file: { type: "string", multiple: true },
   },
 });
-
-const endpoint = process.env.PAPER_MCP_URL ?? "http://127.0.0.1:29979/mcp";
-let session: string | null = null;
-let nextId = 0;
-
-const isObject = (v: unknown): v is Json => typeof v === "object" && v !== null && !Array.isArray(v);
-
-async function rpc(method: string, params: Json, notify = false): Promise<unknown> {
-  const headers: Record<string, string> = { "content-type": "application/json", accept: "application/json, text/event-stream" };
-  if (session) headers["mcp-session-id"] = session;
-  const message = notify ? { jsonrpc: "2.0", method, params } : { jsonrpc: "2.0", id: ++nextId, method, params };
-  let res: Response;
-  try {
-    res = await fetch(endpoint, { method: "POST", headers, body: JSON.stringify(message) });
-  } catch (cause) {
-    throw new Error(`Paper Desktop's MCP is not reachable at ${endpoint}; open Paper Desktop and sign in`, { cause });
-  }
-  session = res.headers.get("mcp-session-id") ?? session;
-  if (notify) return null;
-  const body = await res.text();
-  if (!res.ok) throw new Error(`${method}: HTTP ${res.status} ${body.slice(0, 300)}`);
-  const messages = (res.headers.get("content-type") ?? "").includes("text/event-stream")
-    ? body.split("\n").filter((line) => line.startsWith("data:")).map((line) => JSON.parse(line.slice(5)) as unknown)
-    : [JSON.parse(body) as unknown];
-  const reply = messages.find((m) => isObject(m) && m.id === nextId);
-  if (!isObject(reply)) throw new Error(`${method}: no reply`);
-  if (reply.error) throw new Error(`${method}: ${JSON.stringify(reply.error)}`);
-  return reply.result;
-}
-
-async function tool(name: string, input: Json): Promise<Json> {
-  const result = (await rpc("tools/call", { name, arguments: input })) as ToolResult;
-  const text = result.content.filter((c) => c.type === "text").map((c) => c.text ?? "").join("\n");
-  if (result.isError) throw new Error(`${name}: ${text.slice(0, 500)}`);
-  const last = JSON.parse(text.trim().split("\n").at(-1) ?? "null") as unknown;
-  if (!isObject(last)) throw new Error(`${name}: unexpected reply ${text.slice(0, 200)}`);
-  return last;
-}
 
 function listOf<T>(value: unknown, key: string, check: (item: Json) => boolean): T[] {
   if (!Array.isArray(value)) throw new Error(`Paper reply has no ${key} list`);
@@ -91,8 +53,7 @@ async function main(): Promise<number> {
     throw new Error("paper/out/tokens.json is missing or unreadable; run pnpm paper:tokens", { cause });
   }
 
-  await rpc("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "putio-design-token-sync", version: "1" } });
-  await rpc("notifications/initialized", {}, true);
+  await connectPaper();
 
   const folders = (await resources()).filter((r) => r.type === "folder" && r.name === args.folder);
   if (folders.length !== 1) throw new Error(`Expected one Paper folder named "${args.folder}", found ${folders.length}`);
