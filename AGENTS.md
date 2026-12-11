@@ -15,9 +15,9 @@ and TV apps consume the package. Everything here ships publicly.
 - A deprecated token stays published until the next major release.
 - Publish generic tokens, brand assets and the web contract only. The Tailwind
   theme is the one generated adapter.
-- Platform contracts and drawings live in the app repos and Paper.
+- App repositories own platform contracts.
 - Tokens name GT America and Berkeley Mono only. Never publish font files.
-- Public safety: no private research, local paths, workspace or Paper links,
+- Public safety: no private research, local paths, workspace or design file links,
   internal project links, account data, discount strategy or tracker notes.
 
 ## Proof
@@ -28,7 +28,6 @@ and TV apps consume the package. Everything here ships publicly.
   light and dark. Attach captures with `gh pr create --attach`; never commit
   them.
 - Scripts, tests or package config: `pnpm verify:full`.
-- Paper sync (`scripts/*paper-tokens.ts`): `pnpm verify`.
 - `DESIGN.md`: `pnpm verify` checks its frontmatter against the tokens.
 - Other Markdown: `pnpm markdown:check`.
 - `.github/**`: CI lints workflows only after they reach `main`.
@@ -38,8 +37,3 @@ and TV apps consume the package. Everything here ships publicly.
 - Merges to `main` publish npm ([CI](.github/workflows/ci.yml)) and deploy
   `design.put.io` ([Deploy](.github/workflows/deploy.yml),
   [alchemy.run.ts](alchemy.run.ts)).
-- After a merge that changes `tokens/`, run `pnpm paper:sync --apply` with
-  Paper Desktop open. Without `--apply` it is a dry run. `--file <name>`
-  limits it.
-- A token still in use in Paper blocks the sync. Remove its uses in Paper,
-  then run it again.

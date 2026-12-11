@@ -1,7 +1,6 @@
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 
-import { decode } from "jpeg-js";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
@@ -1105,15 +1104,22 @@ for (const theme of ["dark", "light"]) {
     for (const checked of [false, true]) {
       if (checked) await toggle.click();
       await expect(toggle).toBeChecked({ checked });
-      const shot = await toggle.screenshot({ type: "jpeg", quality: 100, animations: "disabled", scale: "css" });
-      const { width, height, data } = decode(shot, { formatAsRGBA: false });
+      const shot = await toggle.screenshot({ animations: "disabled", scale: "css" });
+      const { width, left, right } = await page.evaluate(async (png) => {
+        const image = new Image();
+        image.src = "data:image/png;base64," + png;
+        await image.decode();
+        const { width, height } = image;
+        const ctx = new OffscreenCanvas(width, height).getContext("2d");
+        if (!ctx) throw new Error("Canvas unavailable");
+        ctx.drawImage(image, 0, 0);
+        const brightness = (x: number) => {
+          const [r, g, b] = ctx.getImageData(x, Math.floor(height / 2), 1, 1).data;
+          return r + g + b;
+        };
+        return { width, left: brightness(8), right: brightness(width - 8) };
+      }, shot.toString("base64"));
       expect(width).toBeGreaterThanOrEqual(27);
-      const brightness = (x: number) => {
-        const offset = (Math.floor(height / 2) * width + x) * 3;
-        return data[offset] + data[offset + 1] + data[offset + 2];
-      };
-      const left = brightness(8);
-      const right = brightness(width - 8);
       expect(checked ? right - left : left - right).toBeGreaterThan(30);
     }
   });
