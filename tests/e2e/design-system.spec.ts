@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 
+import { decode } from "jpeg-js";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
@@ -1051,10 +1052,6 @@ test.describe("design.put.io static guide", () => {
     expect(menuOverlap.menuBottom).toBeLessThanOrEqual(menuOverlap.stageBottom);
     expect(menuOverlap.menuBottom).toBeLessThanOrEqual(menuOverlap.anatTop);
 
-    await page.goto("/preview/web-p01-folder-picker.html", { waitUntil: "domcontentloaded" });
-    const switchWidth = await page.locator(".remember .sw").evaluate((el) => el.getBoundingClientRect().width);
-    expect(switchWidth).toBeGreaterThanOrEqual(27);
-
     await page.goto("/preview/web-c01-inputs.html", { waitUntil: "domcontentloaded" });
     const segWidths = await page.locator(".seg").evaluateAll((els) => els.map((el) => el.getBoundingClientRect().width));
     for (const w of segWidths) expect(w).toBeLessThan(300);
@@ -1100,3 +1097,24 @@ test.describe("design.put.io static guide", () => {
     });
   }
 });
+
+for (const theme of ["dark", "light"]) {
+  test(`folder picker paints the switch thumb on the selected side in ${theme} @desktop`, async ({ page }) => {
+    await page.goto(`/preview/web-p01-folder-picker.html?theme=${theme}`, { waitUntil: "domcontentloaded" });
+    const toggle = page.getByRole("switch", { name: "Remember target folder" });
+    for (const checked of [false, true]) {
+      if (checked) await toggle.click();
+      await expect(toggle).toBeChecked({ checked });
+      const shot = await toggle.screenshot({ type: "jpeg", quality: 100, animations: "disabled", scale: "css" });
+      const { width, height, data } = decode(shot, { formatAsRGBA: false });
+      expect(width).toBeGreaterThanOrEqual(27);
+      const brightness = (x: number) => {
+        const offset = (Math.floor(height / 2) * width + x) * 3;
+        return data[offset] + data[offset + 1] + data[offset + 2];
+      };
+      const left = brightness(8);
+      const right = brightness(width - 8);
+      expect(checked ? right - left : left - right).toBeGreaterThan(30);
+    }
+  });
+}
