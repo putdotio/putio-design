@@ -27,6 +27,7 @@
 <link rel="stylesheet" href="../tokens.css">
 <link rel="stylesheet" href="../components.css">
 <script src="./_resize.js" defer></script>
+<script type="module" src="./moonrise.js"></script>
 <style>  html, body { background: var(--app-bg); color: var(--text); font-family: var(--font-sans); margin: 0; }
   .preview-shell { padding: 28px 32px 36px; display: flex; flex-direction: column; gap: 24px; }
   .head { display: flex; flex-direction: column; gap: 8px; max-width: 88ch; }
@@ -130,7 +131,42 @@
   .mono img { filter: brightness(0); }
   .ico-squircle.mono img { width: 150%; height: 150%; margin: -25%; }
   .dark .mono img { filter: brightness(0) invert(1); }
+  #moonrise { scroll-margin-top: 16px; }
+  #moonrise fieldset {
+    border: 0; padding: 0; margin: 0; min-width: 0;
+    display: flex; flex-direction: column; gap: 16px;
+  }
+  #moonrise legend { padding: 0 0 12px; }
+  #moonrise summary { cursor: pointer; color: var(--text); font-weight: 500; }
+  #moonrise summary:focus-visible { box-shadow: var(--shadow-focus); }
+  #moonrise p { margin: 8px 0 0; }
+  .motion-bar, .motion-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .motion-bar { justify-content: space-between; }
+  .motion-group button[aria-pressed="true"] {
+    background: var(--text); color: var(--bg);
+  }
+  .motion-bar :focus-visible { outline: none; box-shadow: var(--shadow-focus); }
+  .motion-bar input { flex: 1; min-width: 100px; accent-color: var(--text); cursor: pointer; }
+  .studies, .motion-notes {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px;
+  }
+  .studies { width: min(100%, 1100px); align-self: center; }
+  .studies[data-format="phone"] { max-width: 800px; }
+  .studies figure { margin: 0; }
+  .studies canvas { display: block; width: 100%; aspect-ratio: 350 / 716; border-radius: 13% / 6.36%; }
+  .studies[data-format="tablet"] canvas { aspect-ratio: 3 / 4; border-radius: 6% / 4.5%; }
+  .studies[data-format="tv"] canvas { aspect-ratio: 16 / 9; border-radius: 4px; }
+  .studies figcaption { margin-top: 8px; }
+  .motion-notes, .motion-copy { font-size: var(--fs-ui); line-height: 1.5; color: var(--text-secondary); }
+  .motion-notes b { display: block; color: var(--text); font-weight: 500; }
+  .motion-notes { padding-block: 16px; border-block: 1px solid var(--line); }
+  .stage { display: grid; }
+  .stage > * { grid-area: 1 / 1; place-self: center; }
+  #handoff { text-align: center; }
   @media (max-width: 600px) {
+    .studies { gap: 8px; }
+    .studies figcaption { font-size: var(--fs-caption); }
+    .motion-notes { grid-template-columns: 1fr; }
     .preview-shell { padding: 20px 16px; }
     .sec-hd { grid-template-columns: 28px 1fr; gap: 8px; }
     .sec-hd .n { grid-column: 2; }
@@ -412,5 +448,66 @@
     </div>
   </div>
 
+  <section class="sec" id="moonrise" aria-labelledby="motion-heading">
+    <div class="sec-hd">
+      <span class="ix">08</span>
+      <span class="t" id="motion-heading">Moonrise<small>Session restoration · 3.60 s study</small></span>
+      <span class="n">Loop for review only</span>
+    </div>
+    <fieldset disabled>
+      <legend class="cap">Compare the same frame across all three builds</legend>
+      <div class="motion-bar">
+        <div class="motion-group" role="group" aria-label="Preview format">
+          <button type="button" class="btn-default btn-sm" data-format="phone" aria-pressed="true">Phone</button>
+          <button type="button" class="btn-default btn-sm" data-format="tablet" aria-pressed="false">Tablet</button>
+          <button type="button" class="btn-default btn-sm" data-format="tv" aria-pressed="false">TV</button>
+        </div>
+        <span class="hex" id="geometry"></span>
+      </div>
+      <div class="stage">
+        <div class="studies" data-format="phone">
+          <figure><canvas role="img" aria-label="Charcoal pixel drop"></canvas><figcaption class="name">Charcoal</figcaption></figure>
+          <figure><canvas role="img" aria-label="Starfield moonrise and saucer"></canvas><figcaption class="name">Starfield</figcaption></figure>
+          <figure><canvas role="img" aria-label="Blueprint drafting grid"></canvas><figcaption class="name">Blueprint</figcaption></figure>
+        </div>
+        <div id="handoff" hidden>Restoration complete. The app takes over immediately.</div>
+      </div>
+      <div class="motion-bar">
+        <input id="time" type="range" min="0" max="3600" step="10" value="3600" aria-label="Animation time">
+        <span class="hex" id="elapsed"></span>
+      </div>
+      <div class="motion-bar">
+        <div class="motion-group">
+          <button type="button" class="btn-primary btn-sm" id="play">Play</button>
+          <button type="button" class="btn-default btn-sm" id="replay">Replay</button>
+          <button type="button" class="btn-default btn-sm" id="interrupt">Interrupt</button>
+        </div>
+        <div class="motion-group">
+          <button type="button" class="btn-default btn-sm" id="slow" aria-pressed="false">¼ speed</button>
+          <button type="button" class="btn-default btn-sm" id="loop" aria-pressed="false">Loop</button>
+          <button type="button" class="btn-default btn-sm" id="still" aria-pressed="false">Static</button>
+        </div>
+      </div>
+    </fieldset>
+    <div class="motion-copy" id="motion-status" role="status">Loading artwork…</div>
+    <div class="motion-notes">
+      <div><b>Charcoal · Pixel drop</b>14-unit tiles assemble with cubic ease-out, staggered by 55 ms per glyph. The yellow pixel bounces three times from 0.05 to 0.83 s. Sparks fade by 1.23 s.</div>
+      <div><b>Starfield · Close encounter</b>The saucer eases in by 0.56 s and the moon rises by 0.90 s. The dot lifts at 0.48–0.92 s and returns at 1.13–1.47 s. Stars drift down 2 units/s.</div>
+      <div><b>Blueprint · Pen plotter</b>The grid expands from center over 0.55 s. The crosshair traces the white mark over 0.95 s. Guides fade out by 1.38 s.</div>
+    </div>
+    <div class="motion-copy">
+      Center the 376 × 112 wordmark box on a 350-unit-wide stage. Scale both axes equally.
+      Use cubic ease-out for entrances and smoothstep for the lift, return and trace.
+      Static holds the 3.20 s frame for reduced motion. Press End on the timeline for the 3.60 s finish.
+      Interrupt simulates the app becoming ready. Never wait for the animation to finish.
+    </div>
+    <details class="motion-copy">
+      <summary>Frame geometry and easing</summary>
+      <p>Use seconds and radians. For progress u clamped to [0, 1], ease-out is 1 − (1 − u)³ and smoothstep is u²(3 − 2u). Divide the mark width by 376 to scale source coordinates. Keep the top padding in the artwork.</p>
+      <p>Charcoal: split the mark at x = 0, 82, 162, 223, 255, 295 and 376. The 10 × 10 yellow pixel travels from x = 8 to 239 in source space. It lands at y = 76. Eight sparks spread 22 stage units over 0.40 s.</p>
+      <p>Starfield: tile the stars at 350 × 350. For stage height H, moon size M = min(420, 0.74H). Place its top left at (−0.4M, H − 0.17M) and raise it by 0.29M. The saucer is 85 wide on phone and tablet, 48 on TV. Its center floats at 0.255H + 3 sin(4t). Lift the dot from source (273, 28) to the saucer’s lower edge. The beam runs from 0.36 to 1.56 s. Drift right from 1.60 to 2.30 s.</p>
+      <p>Blueprint: center the 20-unit grid with major lines every 80 units. At trace progress f, the crosshair follows source (376f, 56 + 35 sin(38f)). Fade the guides linearly over the last third of a second before 1.38 s.</p>
+    </details>
+  </section>
 </div>
 </body></html>
