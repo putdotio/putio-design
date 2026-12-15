@@ -21,6 +21,30 @@ rules live in [DESIGN.md](../DESIGN.md).
 - `<html data-theme-lock="dark">` pins a card to dark. Only the player card
   uses it.
 
+## App artwork
+
+Use `@putdotio/design/assets/` for the [app icon guide](https://design.put.io/preview/01-brand-app-icon.html)
+sources. Keep `app-icon-prod-dark.png` (Charcoal) and `app-icon-dev-blueprint.png`
+(Blueprint) at full bleed. Apply the launcher mask last.
+
+To rebuild `app-icon-nightly-starfield.png`, run this in the asset directory
+with Pillow 13.0.0. The stars-only original remains available.
+
+```python
+from PIL import Image
+
+icon = Image.open("app-icon-nightly-stars.png")
+moon = Image.open("nightly-fullmoon.png").resize((160, 160))
+ship = Image.open("nightly-saucer.png").resize((256, 118))
+icon.alpha_composite(moon, (149, 149))
+icon.alpha_composite(ship, (538, 774))
+icon.save("app-icon-nightly-starfield.png")
+```
+
+For wider artwork, tile `nightly-starfield.png` on `#050505` or
+`blueprint-grid.png` on `#1979e6`. Position the moon and saucer independently
+of the centered `logo-retro-dark.svg`. Use its alpha as a white mask on Blueprint.
+
 ## shadcn / Base UI interop
 
 The token layer defines the shadcn names (`--primary`, `--muted-foreground`,

@@ -21,6 +21,7 @@
   })();
 </script>
 <title>put.io · brand · app icon</title><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://static.put.io/fonts/gt-america/standard/font.css">
 <link rel="stylesheet" href="https://static.put.io/fonts/berkeley-mono/variable/font.css">
 <link rel="stylesheet" href="../tokens.css">
@@ -53,7 +54,7 @@
     color: var(--text-secondary);
   }
   .row { display: flex; gap: 32px; flex-wrap: wrap; }
-  .cell { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+  .cell { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; max-width: 100%; }
   .cap {
     font-size: var(--fs-caption); font-weight: 500;
     color: var(--text-secondary);
@@ -69,9 +70,11 @@
     overflow: hidden;
     box-shadow: 0 8px 24px rgba(0,0,0,0.30), 0 1px 2px rgba(0,0,0,0.4);
   }
-  .ico-squircle img { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
-  .ico-squircle img[src*="nightly"] { image-rendering: auto; }
+  .ico-squircle img { width: 100%; height: 100%; display: block; }
+  .masks { display: flex; gap: 12px; align-items: center; }
+  .masks img:last-child { border-radius: 50%; }
   .chrome {
+    max-width: 100%;
     border-radius: 10px;
     overflow: hidden;
     box-shadow: 0 8px 24px rgba(0,0,0,0.30), 0 1px 2px rgba(0,0,0,0.4);
@@ -88,23 +91,32 @@
     position: relative;
   }
   .chrome.night .wm, .ico-splash.night .wm { position: relative; z-index: 2; }
-  .chrome.dev {
-    background: hsl(212, 80%, 50%);
-    background-image:
-      linear-gradient(to right, rgba(255,255,255,0.18) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(255,255,255,0.18) 1px, transparent 1px);
-    background-size: 24px 24px;
+  .night:not(.sky):is(.chrome, .ico-splash)::before, .night:not(.sky):is(.chrome, .ico-splash)::after {
+    content: "";
+    position: absolute;
+    top: 6%; right: 5%;
+    width: 20%; height: 28%;
+    background: url(../assets/nightly-saucer.png) no-repeat center / contain;
   }
-  .chrome.dev .wm {
-    filter: brightness(0) invert(1);
+  .night:not(.sky):is(.chrome, .ico-splash)::before {
+    inset: auto auto 5% 3%;
+    background-image: url(../assets/nightly-fullmoon.png);
   }
-  .chrome .wm { display: block; }
-  .ico-banner { width: 320px; height: 180px; }
-  .ico-banner .wm { width: 220px; height: auto; }
-  .ico-roku-poster { width: 240px; height: 180px; border-radius: 12px; }
-  .ico-roku-poster .wm { width: 170px; height: auto; }
-  .ico-topshelf { width: 340px; height: 128px; border-radius: 10px; }
-  .ico-topshelf .wm { width: 215px; height: auto; }
+  .chrome.dev, .ico-splash.dev { background: #1979e6 url(../assets/blueprint-grid.png); }
+  .dev .wm { filter: brightness(0) invert(1); }
+  .chrome .wm { display: block; width: 68.75%; height: auto; }
+  .ico-banner { width: 320px; aspect-ratio: 16 / 9; }
+  .ico-roku-poster { width: 240px; aspect-ratio: 4 / 3; border-radius: 12px; }
+  .ico-topshelf { width: 340px; aspect-ratio: 8 / 3; }
+  .ico-topshelf .wm { width: 52%; }
+  .ico-wide { width: 412px; aspect-ratio: 2320 / 720; }
+  .ico-wide .wm { width: 43%; }
+  .ico-tv { width: 256px; aspect-ratio: 5 / 3; }
+  .ico-tv.scenery, .ico-tv.isolated {
+    background: repeating-conic-gradient(#444 0 25%, #505050 0 50%) 0 0 / 16px 16px;
+  }
+  .ico-card { width: 256px; aspect-ratio: 16 / 9; }
+  .ico-card .wm { width: 48%; }
   .ico-splash {
     width: 144px; height: 256px;
     border-radius: 14px;
@@ -113,19 +125,16 @@
     display: flex; align-items: center; justify-content: center;
     background: hsl(0, 0%, 8.5%);
   }
-  .ico-splash.dev {
-    background: hsl(212, 80%, 50%);
-    background-image:
-      linear-gradient(to right, rgba(255,255,255,0.18) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(255,255,255,0.18) 1px, transparent 1px);
-    background-size: 24px 24px;
-  }
-  .ico-splash.dev .wm { filter: brightness(0) invert(1); }
-  .ico-splash .wm { width: 96px; height: auto; display: block; }
+  .ico-splash .wm { width: 64%; height: auto; display: block; }
   .chrome.mono, .ico-squircle.mono, .ico-splash.mono { background: var(--bg-secondary); }
   .mono img { filter: brightness(0); }
   .ico-squircle.mono img { width: 150%; height: 150%; margin: -25%; }
   .dark .mono img { filter: brightness(0) invert(1); }
+  @media (max-width: 600px) {
+    .preview-shell { padding: 20px 16px; }
+    .sec-hd { grid-template-columns: 28px 1fr; gap: 8px; }
+    .sec-hd .n { grid-column: 2; }
+  }
 </style>
 </head>
 <body>
@@ -135,31 +144,43 @@
   <div class="head">
     <h1>App icon</h1>
     <div class="sub">
-      One mark, five formats, four flavors. The mark is never hue-shifted.
+      Charcoal for production, Starfield for nightly builds and Blueprint for local builds.
     </div>
   </div>
 
   <div class="sec">
     <div class="sec-hd">
       <span class="ix">01</span>
-      <span class="t">Squircle<small>iOS · macOS · Android · web · 1024×1024 source</small></span>
-      <span class="n">app-icon-source.png</span>
+      <span class="t">Launcher masks<small>1024×1024 source · squircle, square and circle</small></span>
+      <span class="n">Small masks · 32 px</span>
     </div>
     <div class="row">
       <div class="cell">
         <div class="ico-squircle"><img src="../assets/app-icon-prod-dark.png" alt="Production app icon"></div>
+        <div class="masks">
+          <img width="32" height="32" src="../assets/app-icon-prod-dark.png" alt="Square Charcoal">
+          <img width="32" height="32" src="../assets/app-icon-prod-dark.png" alt="Circular Charcoal">
+        </div>
         <div class="cap prod">production (charcoal)</div>
         <div class="name">put.io</div>
         <div class="hex">#333 · #fff · #FDCE45</div>
       </div>
       <div class="cell">
-        <div class="ico-squircle"><img src="../assets/app-icon-nightly-stars.png" alt="Nightly app icon"></div>
+        <div class="ico-squircle"><img src="../assets/app-icon-nightly-starfield.png" alt="Nightly app icon with moon and saucer"></div>
+        <div class="masks">
+          <img width="32" height="32" src="../assets/app-icon-nightly-starfield.png" alt="Square Starfield">
+          <img width="32" height="32" src="../assets/app-icon-nightly-starfield.png" alt="Circular Starfield">
+        </div>
         <div class="cap night">nightly/staging (starfield)</div>
         <div class="name">put.io · nightly</div>
         <div class="hex">#050505 · #fff · #FDCE45</div>
       </div>
       <div class="cell">
         <div class="ico-squircle"><img src="../assets/app-icon-dev-blueprint.png" alt="Dev app icon"></div>
+        <div class="masks">
+          <img width="32" height="32" src="../assets/app-icon-dev-blueprint.png" alt="Square Blueprint">
+          <img width="32" height="32" src="../assets/app-icon-dev-blueprint.png" alt="Circular Blueprint">
+        </div>
         <div class="cap">development/local (blueprint)</div>
         <div class="name">put.io · dev</div>
         <div class="hex">blueprint + grid</div>
@@ -260,7 +281,7 @@
   <div class="sec">
     <div class="sec-hd">
       <span class="ix">04</span>
-      <span class="t">Apple TV top shelf<small>Featured slot · 1920×720 (2.66:1) · wordmark hero</small></span>
+      <span class="t">Apple TV top shelf<small>Standard · 1920×720 · Wide · 2320×720</small></span>
       <span class="n">tvOS HIG · top-shelf slot</span>
     </div>
     <div class="row">
@@ -301,7 +322,57 @@
 
   <div class="sec">
     <div class="sec-hd">
+      <span class="ix">04b</span>
+      <span class="t">Wide shelf<small>Same center, extended edges</small></span>
+    </div>
+    <div class="row">
+      <div class="chrome ico-wide"><img class="wm" src="../assets/logo-retro-dark.svg" alt="Charcoal wide shelf"></div>
+      <div class="chrome ico-wide night"><img class="wm" src="../assets/logo-retro-dark.svg" alt="Starfield wide shelf"></div>
+      <div class="chrome ico-wide dev"><img class="wm" src="../assets/logo-retro-dark.svg" alt="Blueprint wide shelf"></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-hd">
       <span class="ix">05</span>
+      <span class="t">Layered TV icon<small>5:3 · background, scenery and foreground wordmark</small></span>
+    </div>
+    <div class="row">
+      <div class="chrome ico-tv"><img class="wm" src="../assets/logo-retro-dark.svg" alt="Charcoal TV icon"></div>
+      <div class="chrome ico-tv night"><img class="wm" src="../assets/logo-retro-dark.svg" alt="Starfield TV icon"></div>
+      <div class="chrome ico-tv dev"><img class="wm" src="../assets/logo-retro-dark.svg" alt="Blueprint TV icon"></div>
+    </div>
+    <div class="row">
+      <div class="cell">
+        <div class="chrome ico-tv night sky"></div>
+        <div class="cap">Back · stars on #050505</div>
+      </div>
+      <div class="cell">
+        <div class="chrome ico-tv night scenery"></div>
+        <div class="cap">Middle · moon and saucer</div>
+      </div>
+      <div class="cell">
+        <div class="chrome ico-tv isolated"><img class="wm" src="../assets/logo-retro-dark.svg" alt="put.io"></div>
+        <div class="cap">Front · retro wordmark</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-hd">
+      <span class="ix">06</span>
+      <span class="t">Fallback card<small>16:9 · no cover art</small></span>
+    </div>
+    <div class="row">
+      <div class="chrome ico-card"><img class="wm" src="../assets/logo-retro-dark.svg" alt="Charcoal fallback"></div>
+      <div class="chrome ico-card night"><img class="wm" src="../assets/logo-retro-dark.svg" alt="Starfield fallback"></div>
+      <div class="chrome ico-card dev"><img class="wm" src="../assets/logo-retro-dark.svg" alt="Blueprint fallback"></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-hd">
+      <span class="ix">07</span>
       <span class="t">Splash<small>wordmark centered on #161616 · Roku splash_color</small></span>
       <span class="n">splash</span>
     </div>
