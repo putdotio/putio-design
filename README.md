@@ -59,15 +59,9 @@ Every entrypoint is listed under `exports` in [package.json](package.json).
 - [Security](https://github.com/putdotio/.github/blob/main/SECURITY.md)
 - [Agent guide](AGENTS.md)
 
-## Develop
+## Contributing
 
-```bash
-pnpm install
-pnpm dev
-pnpm verify:full
-```
-
-`pnpm dev` serves the guide. Offline, cards render in fallback fonts.
+See [Contributing](CONTRIBUTING.md) for setup, running the guide and checks.
 
 ## License
 
