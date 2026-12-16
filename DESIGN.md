@@ -68,7 +68,8 @@ Other platforms take the tokens; their app repos own their rules.
 
 - Brand yellow `--yellow-solid` (`#FDCE45`) fills the brand mark, primary actions, file icons and progress.
 - Never set brand yellow as text on light surfaces. Use `--yellow-text-secondary`.
-- Dark is the default mode. Light serves landing pages and docs.
+- The file browser offers System, Light and Dark. Follow the device setting in System mode.
+- Support light surfaces on landing pages, documentation and sign-in.
 - Semantic colours mark status only, never decoration.
 
 ## Typography
@@ -124,7 +125,8 @@ Other platforms take the tokens; their app repos own their rules.
 ## Content and Icons
 
 - Show raw filenames verbatim. Never parse them into metadata.
-- Show no posters, ratings or "watched" state.
+- File rows can show Started and Played marks for audio and video.
+- Leave out posters, ratings and watch-history badges.
 - Icons are Phosphor. File icons are brand yellow. No emoji in product UI.
 - Empty states are text-first: a glyph or kaomoji, a plain headline, one actionable sentence.
 - Copy is plain, short and dry. Never apologetic.
