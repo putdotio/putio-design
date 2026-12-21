@@ -88,6 +88,13 @@ Other platforms take the tokens; their app repos own their rules.
 - Borders and soft shadows mark interaction only. Nothing glows. Nothing blurs.
 - Default radius is `6px`. Tight controls use `4px`, panels `8–10px`, badges and segmented controls a pill.
 
+## Information hierarchy
+
+- **Files:** Lead with the filename. Keep the file's state and available actions easy to find. Give secondary details such as size and date less visual weight.
+- **Transfers:** Make it easy to spot transfers that need intervention among those progressing normally. Keep the reason and any recovery action with the affected transfer.
+- **Narrow screens:** Move secondary details below the filename before shrinking text or controls. Check that long names remain distinguishable and actions stay reachable.
+- **Website:** Use the first viewport of a landing page to show what the product does, the primary action and a real example. Check that all three still fit on a phone.
+
 ## Buttons
 
 - One primary per action group.
