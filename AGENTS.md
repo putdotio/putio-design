@@ -30,10 +30,14 @@ and TV apps consume the package. Everything here ships publicly.
 - Scripts, tests or package config: `pnpm verify:full`.
 - `DESIGN.md`: `pnpm verify` checks its frontmatter against the tokens.
 - Other Markdown: `pnpm markdown:check`.
-- `.github/**`: CI lints workflows only after they reach `main`.
+- `.github/**`: [CI](.github/workflows/ci.yml) scans workflows on pull requests
+  and pushes to `main`.
 
 ## Delivery
 
-- Merges to `main` publish npm ([CI](.github/workflows/ci.yml)) and deploy
-  `design.put.io` ([Deploy](.github/workflows/deploy.yml),
-  [alchemy.run.ts](alchemy.run.ts)).
+- After verification on a push to `main`, [CI](.github/workflows/ci.yml) runs
+  [semantic-release](package.json). It publishes to npm only if commits since
+  the last release warrant a new version.
+- [Deploy](.github/workflows/deploy.yml) updates `design.put.io` via
+  [alchemy.run.ts](alchemy.run.ts) on pushes to `main` that match
+  `on.push.paths` or on manual dispatch.
