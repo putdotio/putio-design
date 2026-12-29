@@ -36,8 +36,8 @@ and TV apps consume the package. Everything here ships publicly.
 ## Delivery
 
 - After verification on a push to `main`, [CI](.github/workflows/ci.yml) runs
-  [semantic-release](package.json). It publishes to npm only if commits since
-  the last release warrant a new version.
+  [Wax](wax.json). It derives the version from release tags and Conventional
+  Commits and stamps the package during the build. Keep `0.0.0` in Git.
 - [Deploy](.github/workflows/deploy.yml) updates `design.put.io` via
   [alchemy.run.ts](alchemy.run.ts) on pushes to `main` that match
   `on.push.paths` or on manual dispatch.
