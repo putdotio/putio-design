@@ -72,13 +72,17 @@ jobs:
         uses: putdotio/.github/.github/actions/scan@b592905d4dffd1104c883eff0703fc3034b73e18 # v6.1.0
 
       # Runs can finish out of order. Only the newest commit on main deploys, so
-      # an older one never replaces a newer site.
+      # an older one never replaces a newer site. A failed lookup must not stop
+      # the release or the deploy of a tested commit.
       - name: Read the newest commit on main
         id: main
         if: github.ref == 'refs/heads/main'
         shell: bash
         run: |
-          sha="$(git ls-remote --exit-code origin refs/heads/main | cut -f1)"
+          sha="$(git ls-remote --exit-code origin refs/heads/main | cut -f1)" || {
+            echo "::warning::Could not read main, so this commit deploys without the order check."
+            sha="$GITHUB_SHA"
+          }
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
 
   release:
