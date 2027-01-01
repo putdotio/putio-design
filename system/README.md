@@ -28,7 +28,7 @@ sources. Keep `app-icon-prod-dark.png` (Charcoal) and `app-icon-dev-blueprint.pn
 (Blueprint) at full bleed. Apply the launcher mask last.
 
 To rebuild `app-icon-nightly-starfield.png`, run this in the asset directory
-with Pillow 13.0.0. The stars-only original remains available.
+with Pillow. The stars-only original remains available.
 
 ```python
 from PIL import Image
