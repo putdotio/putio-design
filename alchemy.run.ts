@@ -29,7 +29,7 @@ export default Alchemy.Stack(
     const site = yield* AWS.Website.StaticSite("Site", {
       path: ".",
       build: {
-        command: "cp -R system .site",
+        command: "node scripts/build-site.ts",
         output: ".site",
         env: { DESIGN_SOURCE_SHA: sourceSha },
       },

@@ -38,6 +38,7 @@ and TV apps consume the package. Everything here ships publicly.
 - After verification on a push to `main`, [CI](.github/workflows/ci.yml) runs
   [Wax](wax.json). It derives the version from release tags and Conventional
   Commits and stamps the package during the build. Keep `0.0.0` in Git.
-- [Deploy](.github/workflows/deploy.yml) updates `design.put.io` via
-  [alchemy.run.ts](alchemy.run.ts) on pushes to `main` that match
-  `on.push.paths` or on manual dispatch.
+- On every push to `main` and manual run on `main`, the `deploy` job in
+  [CI](.github/workflows/ci.yml) updates `design.put.io` via
+  [alchemy.run.ts](alchemy.run.ts) after verification. It skips a commit that is
+  no longer the newest on `main`.

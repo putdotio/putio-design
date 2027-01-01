@@ -15,6 +15,8 @@ jobs:
     name: Verify design
     runs-on: ubuntu-26.04-arm
     timeout-minutes: 15
+    outputs:
+      main-sha: ${{ steps.main.outputs.sha }}
     # Pull requests share a group per ref so a new push cancels the stale run.
     # Every push and dispatch gets its own group, so none is cancelled or
     # replaced while queued and each pushed range gets scanned.
@@ -69,6 +71,20 @@ jobs:
       - if: ${{ !cancelled() }}
         uses: putdotio/.github/.github/actions/scan@b592905d4dffd1104c883eff0703fc3034b73e18 # v6.1.0
 
+      # Runs can finish out of order. Only the newest commit on main deploys, so
+      # an older one never replaces a newer site. A failed lookup must not stop
+      # the release or the deploy of a tested commit.
+      - name: Read the newest commit on main
+        id: main
+        if: github.ref == 'refs/heads/main'
+        shell: bash
+        run: |
+          sha="$(git ls-remote --exit-code origin refs/heads/main | cut -f1)" || {
+            echo "::warning::Could not read main, so this commit deploys without the order check."
+            sha="$GITHUB_SHA"
+          }
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
   release:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && !contains(github.event.head_commit.message, '[skip ci]')
     needs:
@@ -77,3 +93,66 @@ jobs:
       contents: write
       id-token: write
     uses: uinaf/.github/.github/workflows/publish-npm.yml@cc5e4b8544b8c7aa46b29228c2800800142a97bf # v6.3.1
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && needs.verify.outputs.main-sha == github.sha
+    needs:
+      - verify
+    concurrency:
+      group: putio-design-deploy-production
+      cancel-in-progress: false
+    runs-on: ubuntu-26.04-arm
+    environment:
+      name: production
+      url: https://${{ vars.DESIGN_DOMAIN }}
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AWS_DESIGN_BUCKET_NAME: ${{ vars.AWS_DESIGN_BUCKET_NAME }}
+      AWS_REGION: ${{ vars.AWS_REGION }}
+      AWS_ROUTE53_ZONE_ID: ${{ vars.AWS_ROUTE53_ZONE_ID }}
+      AWS_WILDCARD_CERT_ARN: ${{ vars.AWS_WILDCARD_CERT_ARN }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          cache: false
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          aws-region: ${{ env.AWS_REGION }}
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+
+      - name: Deploy design site
+        run: pnpm deploy:production
+
+      - name: Smoke check design site
+        env:
+          AWS_ACCESS_KEY_ID: ""
+          AWS_SECRET_ACCESS_KEY: ""
+          AWS_SESSION_TOKEN: ""
+          AWS_SECURITY_TOKEN: ""
+          AWS_WEB_IDENTITY_TOKEN_FILE: ""
+          AWS_ROLE_ARN: ""
+          DESIGN_URL: https://${{ vars.DESIGN_DOMAIN }}
+        run: |
+          set -euo pipefail
+          unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN AWS_SECURITY_TOKEN AWS_WEB_IDENTITY_TOKEN_FILE AWS_ROLE_ARN
+          curl --fail --silent --show-error --head --max-time 15 --retry 3 --retry-delay 5 "${DESIGN_URL}/" >/dev/null
+          body="$(curl --fail --silent --show-error --location --max-time 15 --retry 3 --retry-delay 5 "${DESIGN_URL}/design-system.html")"
+          grep -qF "<meta name=\"source-sha\" content=\"${GITHUB_SHA}\">" <<<"$body"
