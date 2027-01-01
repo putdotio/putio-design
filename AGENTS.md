@@ -40,4 +40,5 @@ and TV apps consume the package. Everything here ships publicly.
   Commits and stamps the package during the build. Keep `0.0.0` in Git.
 - On every push to `main` and manual run on `main`, the `deploy` job in
   [CI](.github/workflows/ci.yml) updates `design.put.io` via
-  [alchemy.run.ts](alchemy.run.ts) after verification.
+  [alchemy.run.ts](alchemy.run.ts) after verification. It skips a commit that is
+  no longer the newest on `main`.
