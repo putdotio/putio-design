@@ -12,5 +12,7 @@ const assets = readdirSync("system/assets", { recursive: true })
 
 assert(assets.length > 0, "Missing brand assets");
 assert.deepEqual(files.filter((file) => file.startsWith("package/system/assets/")).sort(), assets.sort());
+assert(files.includes("package/README.md"), "Missing README");
+assert(files.includes("package/system/assets/icon.png"), "Missing README logo");
 assert(files.includes("package/dist/tokens.d.ts"), "Missing token declarations");
 assert(!files.some((file) => /\.(woff2?|ttf|otf|ttc|eot)$/i.test(file)), "Font files must stay out of the package");
